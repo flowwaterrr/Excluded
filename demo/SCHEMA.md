@@ -1,0 +1,162 @@
+# Port contract
+
+Anything not in this file is out of scope for v1. If it needs a new label, the schema is wrong.
+
+## Store
+
+One `.rl` file, directory mode: `store/memory.rl/`. Committed to the repo. `relate --database store/memory.rl --read-only`.
+
+## 5 labels
+
+| label | props | source |
+|---|---|---|
+| `Turn` | `id, role, ts, text` | `conversation_history` |
+| `Card` | `id, text, first_sentence, status, ts, kind, access` | `memories` (status: `active` \| `superseded` \| `locked` \| `demoted`; `kind`: `fact` \| `summary`) |
+| `Entity` | `id, name, kind` | `person` \| `animal` \| `place` \| `org` |
+| `Query` | `id, ts, raw, keywords, budget_chars` | new. nothing in lin111 stores this |
+| `Metric` | `id, ts, injected, excluded, chars, tokens` | new. one row per Query, written after injection |
+
+## 7 edges
+
+```
+(:Card)-[:FROM]->(:Turn)
+(:Card)-[:MENTIONS]->(:Entity)
+(:Card)-[:SUPERSEDED_BY]->(:Card)
+(:Card)-[:SUMMARIZES]->(:Card)
+(:Query)-[:INJECTED {rank, score, source}]->(:Card)
+(:Query)-[:EXCLUDED {reason}]->(:Card)
+(:Query)-[:PULLED {rank}]->(:Card)
+```
+
+`(:Query)-[:EXCLUDED]->(:Card)` is the only reason this project exists. Everything else is a port.
+
+`INJECTED` means the card entered the prompt. `PULLED` means the detail was actually
+opened. Only `PULLED` increments `Card.access` — a card shown nine times and never
+opened still has `access: 0`.
+
+## 10 exclusion reasons
+
+Nine copied from `app/retrieval.py`, plus `stale_citation` from this repo's
+card/turn split. One `if` each.
+
+| reason | where it comes from |
+|---|---|
+| `below_similarity` | `SEMANTIC_MIN_SIM` 0.55 |
+| `no_keyword_hit` | `score_rows` returns nothing |
+| `self_echo` | `_is_self_echo` |
+| `in_window` | already in the 20-turn window |
+| `duplicate` | `_dedupe` |
+| `over_budget` | `HINT_CHARS` 240 / 8 sentences |
+| `no_user_lines` | `format_hint` drops the whole block |
+| `superseded` | `memory_supersede` |
+| `locked_by_user` | `memory_pin` |
+| `stale_citation` | card text no longer inside source Turn text |
+
+## 3 queries
+
+Recall. Two legs in one statement, fused, scored, then budget cut. This is
+`queries/recall.cypher`, verbatim.
+
+```cypher
+// Lexical + hashed-char-vector legs, fused in one statement.
+// kw is BM25 (unbounded), so this query normalises it by the max kw in this round.
+// No WHERE floor here: every SEARCH hit must reach classify() to earn an edge.
+CALL {
+  MATCH (c:Card) WHERE c.ts <= $now
+  SEARCH c IN (FULLTEXT INDEX card_text FOR $q LIMIT 40) SCORE AS kw
+  RETURN c, kw, 0.0 AS sim
+  UNION
+  MATCH (c:Card) WHERE c.ts <= $now
+  SEARCH c IN (VECTOR INDEX card_vec FOR $v LIMIT 40) SCORE AS sim
+  RETURN c, 0.0 AS kw, sim
+}
+WITH c, max(kw) AS kw, max(sim) AS sim
+WITH collect({c: c, kw: kw, sim: sim}) AS rows, max(kw) AS mkw
+UNWIND rows AS r
+WITH r.c AS c, r.kw AS kw, r.sim AS sim,
+     CASE WHEN mkw > 0 THEN r.kw / mkw ELSE 0.0 END AS kw_norm
+WITH c, kw, sim, kw_norm,
+     0.40 * sim
+     + 0.20 * kw_norm
+     + 0.15 * (CASE WHEN c.status = 'active' THEN 1.0 ELSE 0.4 END)
+     + 0.06 * coalesce($fresh[c.id], 0.0)
+     + 0.05 * coalesce($hop[c.id], 0.0) AS score,
+     0.7 * sim + 0.3 * kw_norm AS rel
+RETURN c.id AS id, c.text AS text, c.first_sentence AS first_sentence,
+       c.status AS status, kw, kw_norm, sim, score, rel
+ORDER BY score DESC
+LIMIT $budget
+```
+
+There is **no `WHERE` on `score` or `rel`**. BM25 is unbounded and cosine is
+compressed into ~0.448–0.786, so `kw` is divided by this round's max before it
+meets `sim`. Both gates (`rel < 0.35`, then `rel >= median + 0.07` or
+`kw_norm >= 0.5` or score-rank ≤ 10) live in `classify()` in `run.py`, not in
+this query — a card that fails them still needs an `EXCLUDED` edge, and a
+`WHERE` clause would silently delete it from the ledger.
+
+The port must write every candidate as either `INJECTED` or `EXCLUDED`. A card that is neither is a bug, and the test asserts it: `injected + excluded = candidates`.
+
+Money query. This is the demo.
+
+```cypher
+MATCH (q:Query)-[e:EXCLUDED]->(:Card)
+RETURN q.ts AS at, e.reason AS reason, count(*) AS n
+ORDER BY at, reason
+```
+
+That is a token ledger that no vector store can produce.
+
+Audit. Two hops.
+
+```cypher
+MATCH (c:Card {id: $id})-[:FROM]->(t:Turn)
+RETURN c.text, t.text, t.ts, c.access
+```
+
+## Token meter
+
+Count characters of what actually enters the prompt, then divide by 3.6 for English. Write the number to `Metric.chars` on the same turn.
+
+Do not count candidates, tokens saved, or anything you did not assemble.
+
+`meter` prints the nine-session timeline for one fixed question, one row per
+session, `as_of` that session's last turn:
+
+```
+date         candidates injected pulled full_chars  chars
+2026-09-08            4        1      0        209     83
+...
+2026-10-29           24        4      0       1045    223
+```
+
+- `full_chars` — sum of `text` over every Card existing at that date. The
+  denominator: what a "just put it all in the prompt" agent would carry.
+- `chars` — the assembled hint for that date, `HINT_HEADER` and newlines
+  included. Never above `HINT_CHARS` (240).
+- `injected` / `pulled` — `INJECTED` edges that day, and `PULLED` edges that
+  day. Shown is not pulled; only a pull moves `Card.access`.
+
+Then one consolidation line: the hint assembled at the last date (223 chars)
+versus the same question answered by the single summary line covering those
+members (86 chars).
+
+```bash
+python run.py meter
+```
+
+## How the edges were made
+
+`FROM` and `SUMMARIZES` come from a hand-written map of turn ids in
+`seed/load.py`; `MENTIONS` from a fixed entity list; `SUPERSEDED_BY` for two
+pairs, and `c007 → c022` at runtime from `supersede`. Deciding that a turn
+asserts something durable is a judgement, not a parse: simple string matching
+cannot do it. Doing it properly means running a coreference-resolution model,
+which brings a key and a network call — exactly what this project deliberately
+does not do.
+
+## Cut
+
+No decay engine, no organizer, no health, no retraction, no unresolved, no MCP server, no embeddings model in-process, no cron. The hash vector for the `VECTOR INDEX` is 30 lines in `tools/hashvec.py` and needs no API key.
+
+`shortcut: 10 exclusion reasons, fixed set; add one only when the card/turn contract changes`

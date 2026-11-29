@@ -1,0 +1,385 @@
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import relate
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run  # noqa: E402
+from tools.meter import HINT_HEADER, assemble_hint  # noqa: E402
+
+REASONS = {
+    "below_similarity", "no_keyword_hit", "self_echo", "in_window", "duplicate",
+    "over_budget", "no_user_lines", "superseded", "locked_by_user",
+    "stale_citation",
+}
+LABELS = {"Turn", "Card", "Entity", "Query", "Metric"}
+EDGES = {"FROM", "MENTIONS", "SUPERSEDED_BY", "SUMMARIZES", "INJECTED",
+         "EXCLUDED", "PULLED"}
+
+
+def rows(db, cypher, params=None):
+    return [dict(r) for r in db.execute(cypher, params or {})]
+
+
+def test_store_shape():
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        counts = {r["label"]: r["n"] for r in rows(
+            db, "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n")}
+        assert counts["Turn"] == 52
+        assert 18 <= counts["Card"] <= 26
+        assert counts["Entity"] >= 6
+        assert counts.get("Query", 0) >= 9
+        assert counts.get("Metric", 0) >= 9
+        assert rows(db, "MATCH ()-[e:EXCLUDED]->() RETURN count(e) AS n")[0]["n"] >= 9
+        orphan = rows(db, "MATCH (c:Card {kind:'fact'}) "
+                          "WHERE NOT (c)-[:FROM]->(:Turn) RETURN c.id AS id")
+        assert orphan == []
+        missing_status = rows(db, "MATCH (c:Card) WHERE c.status IS NULL RETURN c.id AS id")
+        assert missing_status == []
+        not_verbatim = rows(db,
+            "MATCH (c:Card {kind:'fact'})-[:FROM]->(t:Turn) "
+            "WHERE NOT toLower(trim(t.text)) CONTAINS toLower(trim(c.text)) "
+            "RETURN c.id AS id")
+        assert not_verbatim == []
+        labels = {r["label"] for r in rows(
+            db, "MATCH (n) UNWIND labels(n) AS label RETURN DISTINCT label")}
+        assert labels <= LABELS
+    finally:
+        db.close()
+
+
+def test_summary_cards_demote_members():
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        summaries = rows(db, "MATCH (c:Card {kind:'summary'}) RETURN c.id AS id")
+        assert len(summaries) == 3
+        edges = rows(db, "MATCH (s:Card)-[:SUMMARIZES]->(m:Card) "
+                         "RETURN s.id AS s, m.id AS m, m.status AS status")
+        assert len(edges) >= 12
+        assert all(e["status"] == "demoted" for e in edges)
+        digests = rows(db, "MATCH (c:Card {kind:'summary'}) RETURN c.text AS text")
+        assert all(len(r["text"]) < 90 for r in digests)
+    finally:
+        db.close()
+
+
+def test_supersede_and_lock_edges():
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        edges = rows(db, "MATCH (a:Card)-[:SUPERSEDED_BY]->(b:Card) "
+                         "RETURN a.id AS a, b.id AS b, a.status AS status")
+        assert {"a": "c011", "b": "c016", "status": "superseded"} in edges
+        assert {"a": "c005", "b": "c021", "status": "superseded"} in edges
+        assert rows(db, "MATCH (c:Card {id:'c013'}) RETURN c.status AS status")[0]["status"] == "locked"
+        types = {r["type"] for r in rows(
+            db, "MATCH ()-[r]->() RETURN DISTINCT type(r) AS type")}
+        assert types <= EDGES
+    finally:
+        db.close()
+
+
+def test_recall_writes_every_candidate():
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        clean = relate.connect(str(store))
+        clean.execute("MATCH (q:Query) DETACH DELETE q")
+        clean.execute("MATCH (m:Metric) DELETE m")
+        clean.close()
+        result = run.recall(store, "what day is the halcyon interview", as_of=run.PROBE_NOW)
+        db = relate.connect(str(store), read_only=True)
+        try:
+            qid = result["query_id"]
+            edges = rows(db, "MATCH (q:Query {id:$id})-[e]->(c:Card) "
+                             "RETURN type(e) AS type, e.reason AS reason, c.id AS cid",
+                         {"id": qid})
+            injected = [e for e in edges if e["type"] == "INJECTED"]
+            excluded = [e for e in edges if e["type"] == "EXCLUDED"]
+            assert len(injected) + len(excluded) == len(result["candidates"])
+            assert {e["cid"] for e in edges} == {c["id"] for c in result["candidates"]}
+            assert {e["reason"] for e in excluded} <= REASONS
+            assert all(e["reason"] for e in excluded)
+            reasons = {e["reason"] for e in excluded}
+            assert len(reasons) >= 3
+            below = sum(e["reason"] == "below_similarity" for e in excluded)
+            assert 0 < below < len(result["candidates"])
+            metrics = rows(db, "MATCH (m:Metric {id:$id}) RETURN m.chars AS chars", {"id": qid})
+            assert len(metrics) == 1
+            assert metrics[0]["chars"] == result["chars"]
+            ledger = rows(db, run.read_query("ledger.cypher"))
+            assert sum(r["n"] for r in ledger) == len(excluded)
+        finally:
+            db.close()
+
+
+def test_probes():
+    assert run.probe is not None  # CLI entry point remains importable
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        p1 = rows(db, "MATCH (a:Card {id:'c011'})-[:SUPERSEDED_BY]->(b:Card) "
+                      "RETURN a.text AS old, b.text AS new")[0]
+    finally:
+        db.close()
+    assert run.day_of(p1["old"]) == "14th"
+    assert run.day_of(p1["new"]) == "21st"
+    assert run.day_of(p1["old"]) != run.day_of(p1["new"])
+
+
+def test_series_has_nine_session_points():
+    series = run.session_series()
+    assert len(series) == 9
+    assert all({"date", "candidates", "injected", "pulled", "full_chars", "chars"} <= set(r)
+               for r in series)
+    assert len({r["date"] for r in series}) == 9
+    assert series[0]["candidates"] < series[-1]["candidates"]
+    assert series[0]["full_chars"] < series[-1]["full_chars"]
+    assert all(r["chars"] <= run.HINT_CHARS for r in series)
+    assert all(r["pulled"] <= r["injected"] for r in series)
+
+
+def access_map(store) -> dict[str, int]:
+    db = relate.connect(str(store), read_only=True)
+    try:
+        return {r["id"]: r["access"] for r in
+                rows(db, "MATCH (c:Card) RETURN c.id AS id, coalesce(c.access,0) AS access")}
+    finally:
+        db.close()
+
+
+def pulled_ranks(store, card_id: str) -> list[int]:
+    db = relate.connect(str(store), read_only=True)
+    try:
+        return [r["rank"] for r in rows(
+            db, "MATCH (:Query)-[p:PULLED]->(c:Card {id:$id}) RETURN p.rank AS rank",
+            {"id": card_id})]
+    finally:
+        db.close()
+
+
+def test_pull_is_the_only_thing_that_moves_access():
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        before = access_map(store)
+        pulls_before = pulled_ranks(store, "c013")
+        result = run.recall(store, "who is dana", pull="c013")
+        assert [r["id"] for r in result["injected"]] == ["c013"]
+        assert result["pulled"] == "c013" and result["pull_rank"] == 1
+        after = access_map(store)
+        assert pulled_ranks(store, "c013") == pulls_before + [1]
+        assert after["c013"] == before["c013"] + 1
+        # shown once, not pulled: nothing else moved, including the 24 excluded
+        assert {k: v for k, v in after.items() if k != "c013"} == \
+               {k: v for k, v in before.items() if k != "c013"}
+
+
+def test_pull_requires_the_card_was_shown():
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        before = access_map(store)
+        result = run.recall(store, "who is dana", pull="c016")
+        assert result["pull_miss"] == "c016" and "pulled" not in result
+        assert access_map(store) == before
+        assert pulled_ranks(store, "c016") == []
+
+
+def test_whatif_changes_p2_and_restores_status(capsys):
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        after = run.whatif("c005", store)
+        out = capsys.readouterr().out
+        assert "P2  jasmine -> oolong" in out
+        assert "P1  the 21st -> the 21st" in out
+        assert after["P2"] == "oolong"
+        db = relate.connect(str(store), read_only=True)
+        try:
+            status = rows(db, "MATCH (c:Card {id:'c005'}) RETURN c.status AS status")[0]
+        finally:
+            db.close()
+        assert status["status"] == "superseded"
+
+
+def test_stale_citation_is_excluded():
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        db = relate.connect(str(store))
+        db.execute("MATCH (c:Card {id:'c016'}) SET c.text = 'interview moved. the wrong day'")
+        db.close()
+        result = run.recall(store, "what day is the halcyon interview", as_of=run.PROBE_NOW)
+        db = relate.connect(str(store), read_only=True)
+        try:
+            stale = rows(db, "MATCH (q:Query {id:$id})-[:EXCLUDED {reason:'stale_citation'}]->(c) "
+                             "RETURN c.id AS cid",
+                         {"id": result["query_id"]})
+            injected = rows(db, "MATCH (q:Query {id:$id})-[:INJECTED]->(c:Card {id:'c016'}) "
+                                "RETURN c.id AS cid",
+                            {"id": result["query_id"]})
+        finally:
+            db.close()
+        assert len(stale) == 1 and stale[0]["cid"] == "c016"
+        assert injected == []
+
+
+def test_p6_and_consolidation_pair():
+    before, after = run.consolidation_pair()
+    assert any(r["id"] == "c002" for r in before["injected"])
+    assert any(r["id"] == "s01" for r in after["injected"])
+    assert "north side by canal" in [r["text"] for r in after["injected"]][0]
+    assert run.consolidated_chars() < before["chars"]
+
+
+def test_hop_scores_two_rings_and_never_reaches_locked_cards():
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        hop = run.hop_map(db, "pepper", run.PROBE_NOW)
+        status = {r["id"]: r["status"] for r in rows(
+            db, "MATCH (c:Card) RETURN c.id AS id, c.status AS status")}
+    finally:
+        db.close()
+    assert hop, "hop map is empty: the MENTIONS walk is dead"
+    # the Cypher filters locked cards, so asserting absence alone proves nothing;
+    # assert on the status of what did come back, and that both rings exist.
+    assert all(status[cid] != "locked" for cid in hop)
+    assert 1.0 in hop.values(), "no direct hit"
+    assert 0.7 in hop.values(), "no one-hop neighbour: two-ring scoring is dead"
+    assert "c013" not in hop
+
+
+def test_header_counts_against_budget():
+    long = {"first_sentence": "x" * run.HINT_CHARS}
+    hint, kept, _ = assemble_hint([long])
+    assert hint == "" and kept == []
+    short = {"first_sentence": "short"}
+    hint, kept, _ = assemble_hint([short])
+    assert HINT_HEADER in hint and kept == [short]
+    assert len(hint) <= run.HINT_CHARS
+
+
+def test_probe_p7_pulls_for_real():
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        before_access = run.card_access(store, run.P7_CARD)
+        definition, before, after = run.probe_result("P7", store)
+        assert definition["id"] == "P7"
+        assert "pulled 0" in before and "pulled 1" in after
+        assert run.card_access(store, run.P7_CARD) == before_access + 1
+        assert pulled_ranks(store, run.P7_CARD)[-1] == 1
+        # the pull lands on its own query at the probe clock, so the nine
+        # historical session rows stay 0
+        assert all(r["pulled"] == 0 for r in run.session_series(store))
+
+
+def test_schema_recall_block_matches_the_query():
+    schema = (ROOT / "demo" / "SCHEMA.md").read_text()
+    start = schema.index("// Lexical")
+    assert schema[start:schema.index("```", start)].strip() == \
+        run.read_query("recall.cypher").strip()
+
+
+def test_readme_quotes_the_consolidation_line(capsys):
+    run.meter()
+    line = next(l for l in capsys.readouterr().out.splitlines()
+                if l.startswith("consolidation at last date:"))
+    assert line in (ROOT / "README.md").read_text()
+
+
+def test_meter_prints_only_the_timeline():
+    series = run.meter()
+    assert len(series) == 9
+    assert all(r["chars"] <= run.HINT_CHARS for r in series)
+
+
+def test_rank_orders_by_score_not_by_id():
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        hits = run.rank(db, "what day is the halcyon interview")
+    finally:
+        db.close()
+    scores = [r["score"] for r in hits]
+    assert len(scores) >= 5
+    assert scores == sorted(scores, reverse=True), "score ordering is gone"
+    assert len({round(s, 6) for s in scores}) >= 3, "every candidate scored the same"
+    ids = [r["id"] for r in hits]
+    assert ids != sorted(ids), "ordering is alphabetical: the weights are not applied"
+
+
+def test_probe_p1_prints_both_answers(capsys):
+    run.probe("P1")
+    out = capsys.readouterr().out
+    assert "baseline: the 14th" in out
+    assert "graph: the 21st" in out
+    assert "MISMATCH" not in out
+
+
+def test_probe_p4_injects_nothing(capsys):
+    result = run.recall(run.STORE, run.P4_QUESTION, as_of=run.PROBE_NOW, write=False)
+    assert result["injected"] == []
+    run.probe("P4")
+    out = capsys.readouterr().out
+    assert "nothing injected" in out
+    assert "graph: injected" not in out
+
+
+def test_main_dispatch(monkeypatch, capsys):
+    cases = ((["ledger"], "candidates"),
+             (["tokens"], "prompt (B + C)"),
+             (["probe", "P1"], "graph: the 21st"),
+             (["audit", "c011"], "access:"))
+    for argv, marker in cases:
+        monkeypatch.setattr(sys, "argv", ["run.py", *argv])
+        run.main()
+        out = capsys.readouterr().out
+        assert marker in out, (argv, out[:200])
+
+
+def test_ledger_prints_the_shown_pulled_line(capsys):
+    run.ledger()
+    lines = [l for l in capsys.readouterr().out.splitlines() if l.startswith("last query")]
+    assert len(lines) == 1, lines
+    assert re.search(r"shown \d+ / pulled \d+", lines[0]), lines[0]
+
+
+def test_reason_set_is_exactly_ten_and_every_edge_uses_one():
+    assert len(REASONS) == 10
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        used = {r["reason"] for r in rows(
+            db, "MATCH ()-[e:EXCLUDED]->() RETURN DISTINCT e.reason AS reason")}
+    finally:
+        db.close()
+    assert used <= REASONS, used - REASONS
+    assert len(used) >= 5, "the ledger shows fewer than five distinct reasons"
+
+
+def test_tokens_prints_four_assemblies(capsys):
+    run.tokens()
+    out = capsys.readouterr().out
+    for label in ("A  all turns joined", "B  last 20-turn window",
+                  "C  assembled hint", "D  prompt (B + C)"):
+        assert label in out, label
+    assert "memory layer only" in out
+
+
+def test_readme_quotes_the_prompt_token_headline():
+    _, counts = run.token_counts()
+    a, d = counts["A"]["o200k_base"], counts["D"]["o200k_base"]
+    headline = f"{a} → {d} tokens ({1 - d / a:.1%})"
+    assert headline in (ROOT / "README.md").read_text(), headline
+
+
+def test_heldout_scores_five_of_eight():
+    import eval as evidence          # eval.py is the scorer, not a second copy
+    rows, hits = evidence.heldout_table()
+    assert (hits, len(rows)) == (5, 8), f"{hits}/{len(rows)}"
+    assert "5/8 held-out" in (ROOT / "README.md").read_text()

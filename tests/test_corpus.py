@@ -1,0 +1,32 @@
+"""The second corpus: the rule, the coverage, and the published number."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "seed"))
+sys.path.insert(0, str(ROOT / "eval"))
+
+import corpus_eval  # noqa: E402
+import load_corpus  # noqa: E402
+
+
+def test_card_rule_covers_every_gold_turn():
+    corpus = json.loads(load_corpus.CORPUS.read_text())
+    cards = load_corpus.cards_of(corpus)
+    assert len(cards) == 199
+    assert all(len(c["text"]) >= load_corpus.MIN_CHARS for c in cards)
+    assert all(c["role"] == "ivy" for c in cards)
+    questions = json.loads(corpus_eval.QUESTIONS.read_text())
+    gold = {t for q in questions for t in q["supporting_turn_ids"]}
+    assert gold <= {c["id"] for c in cards}, sorted(gold - {c["id"] for c in cards})
+
+
+def test_corpus_score_matches_the_published_doc():
+    corpus_eval.ensure_store()
+    results = corpus_eval.score()
+    assert len(results) == 30
+    assert sum(r["hit"] for r in results) == 16
+    assert "16/30" in (ROOT / "docs" / "CORPUS.md").read_text()

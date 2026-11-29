@@ -1,0 +1,212 @@
+[
+  {
+    "question": "what's the dog's name?",
+    "gold_answer": "Bean",
+    "supporting_turn_ids": [
+      "t005"
+    ]
+  },
+  {
+    "question": "what pet did the girl on the old floor keep?",
+    "gold_answer": "a cat",
+    "supporting_turn_ids": [
+      "t013"
+    ]
+  },
+  {
+    "question": "who did she meet at the court?",
+    "gold_answer": "Kai",
+    "supporting_turn_ids": [
+      "t041"
+    ]
+  },
+  {
+    "question": "what shift did she work at the convenience store?",
+    "gold_answer": "night shift",
+    "supporting_turn_ids": [
+      "t011"
+    ]
+  },
+  {
+    "question": "how much was the first second-hand bike?",
+    "gold_answer": "300",
+    "supporting_turn_ids": [
+      "t049"
+    ]
+  },
+  {
+    "question": "what's the new roommate's fish called?",
+    "gold_answer": "bubble",
+    "supporting_turn_ids": [
+      "t191"
+    ]
+  },
+  {
+    "question": "who's Rey at the hospital?",
+    "gold_answer": "another intern, not a patient",
+    "supporting_turn_ids": [
+      "t227",
+      "t229"
+    ]
+  },
+  {
+    "question": "why did she buy earmuffs for the dog?",
+    "gold_answer": "he's scared of thunder",
+    "supporting_turn_ids": [
+      "t099"
+    ]
+  },
+  {
+    "question": "what did Kai do after quitting?",
+    "gold_answer": "a course",
+    "supporting_turn_ids": [
+      "t181"
+    ]
+  },
+  {
+    "question": "how many meals a day does the dog get now?",
+    "gold_answer": "three",
+    "supporting_turn_ids": [
+      "t103"
+    ]
+  },
+  {
+    "question": "which vet does she go to now?",
+    "gold_answer": "North Vet",
+    "supporting_turn_ids": [
+      "t101"
+    ]
+  },
+  {
+    "question": "what's the rent on the new place?",
+    "gold_answer": "6800",
+    "supporting_turn_ids": [
+      "t085"
+    ]
+  },
+  {
+    "question": "how does she get to the hospital now?",
+    "gold_answer": "metro",
+    "supporting_turn_ids": [
+      "t083"
+    ]
+  },
+  {
+    "question": "what's the coffee shop hourly wage now?",
+    "gold_answer": "68",
+    "supporting_turn_ids": [
+      "t141"
+    ]
+  },
+  {
+    "question": "when is the exam now?",
+    "gold_answer": "September",
+    "supporting_turn_ids": [
+      "t145"
+    ]
+  },
+  {
+    "question": "who's her senior in emergency now?",
+    "gold_answer": "Wren",
+    "supporting_turn_ids": [
+      "t161"
+    ]
+  },
+  {
+    "question": "how does the dog react to thunder now?",
+    "gold_answer": "sleeps through it",
+    "supporting_turn_ids": [
+      "t209"
+    ]
+  },
+  {
+    "question": "who got her the coffee shop job?",
+    "gold_answer": "Kai",
+    "supporting_turn_ids": [
+      "t041",
+      "t043",
+      "t061"
+    ]
+  },
+  {
+    "question": "what life change went with switching vets?",
+    "gold_answer": "moving house",
+    "supporting_turn_ids": [
+      "t081",
+      "t101"
+    ]
+  },
+  {
+    "question": "who's her night partner now?",
+    "gold_answer": "Rin",
+    "supporting_turn_ids": [
+      "t121",
+      "t123"
+    ]
+  },
+  {
+    "question": "why does she only work weekends at the shop?",
+    "gold_answer": "to study for the exam",
+    "supporting_turn_ids": [
+      "t143",
+      "t145"
+    ]
+  },
+  {
+    "question": "who did Jude take over from?",
+    "gold_answer": "Kai",
+    "supporting_turn_ids": [
+      "t181",
+      "t183"
+    ]
+  },
+  {
+    "question": "why did the dog walks move to the beach?",
+    "gold_answer": "a big dog at the park chased him",
+    "supporting_turn_ids": [
+      "t117",
+      "t127"
+    ]
+  },
+  {
+    "question": "how much faster is the trip now than the old bus?",
+    "gold_answer": "15 minutes, 40 down to 25",
+    "supporting_turn_ids": [
+      "t029",
+      "t083"
+    ]
+  },
+  {
+    "question": "who became her roommate after Tori left?",
+    "gold_answer": "Rue",
+    "supporting_turn_ids": [
+      "t147",
+      "t149"
+    ]
+  },
+  {
+    "question": "what breed is the dog?",
+    "gold_answer": "none",
+    "supporting_turn_ids": []
+  },
+  {
+    "question": "which floor is the new flat on?",
+    "gold_answer": "none",
+    "supporting_turn_ids": []
+  },
+  {
+    "question": "what's the full name of the hospital?",
+    "gold_answer": "none",
+    "supporting_turn_ids": []
+  },
+  {
+    "question": "what's the coffee shop called?",
+    "gold_answer": "none",
+    "supporting_turn_ids": []
+  },
+  {
+    "question": "where does her family live?",
+    "gold_answer": "none",
+    "supporting_turn_ids": []
+  }
+]

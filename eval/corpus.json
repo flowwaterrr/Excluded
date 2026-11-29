@@ -1,0 +1,2530 @@
+{
+  "meta": {
+    "title": "Synthetic memory test corpus",
+    "cast": "a medical intern in the city, one dog, changed part-time jobs, moved house",
+    "language_note": "casual english, fragments, uneven length",
+    "total_turns": 400
+  },
+  "sessions": [
+    {
+      "id": "S01",
+      "date": "2026-01-04",
+      "turns": [
+        {
+          "id": "t001",
+          "role": "ivy",
+          "ts": "2026-01-04T20:00:00+08:00",
+          "text": "first day at the hospital. knackered. still got boxes everywhere"
+        },
+        {
+          "id": "t002",
+          "role": "sol",
+          "ts": "2026-01-04T20:00:45+08:00",
+          "text": "how's it going"
+        },
+        {
+          "id": "t003",
+          "role": "ivy",
+          "ts": "2026-01-04T20:01:45+08:00",
+          "text": "internal medicine. my senior's name's Ada. nice but she repeats herself a lot"
+        },
+        {
+          "id": "t004",
+          "role": "sol",
+          "ts": "2026-01-04T20:03:00+08:00",
+          "text": "start"
+        },
+        {
+          "id": "t005",
+          "role": "ivy",
+          "ts": "2026-01-04T20:03:50+08:00",
+          "text": "got home and Bean just launched himself at me. won't let go"
+        },
+        {
+          "id": "t006",
+          "role": "sol",
+          "ts": "2026-01-04T20:05:20+08:00",
+          "text": "dog"
+        },
+        {
+          "id": "t007",
+          "role": "ivy",
+          "ts": "2026-01-04T20:06:00+08:00",
+          "text": "he hates thunder. goes under the bed every single time"
+        },
+        {
+          "id": "t008",
+          "role": "sol",
+          "ts": "2026-01-04T20:07:20+08:00",
+          "text": "poor thing"
+        },
+        {
+          "id": "t009",
+          "role": "ivy",
+          "ts": "2026-01-04T20:08:15+08:00",
+          "text": "still in the old place. six floors no lift. my legs are done"
+        },
+        {
+          "id": "t010",
+          "role": "sol",
+          "ts": "2026-01-04T20:09:25+08:00",
+          "text": "six floors"
+        },
+        {
+          "id": "t011",
+          "role": "ivy",
+          "ts": "2026-01-04T20:10:50+08:00",
+          "text": "night shift at the convenience store. get back past midnight, sometimes fall asleep on the bus"
+        },
+        {
+          "id": "t012",
+          "role": "sol",
+          "ts": "2026-01-04T20:11:35+08:00",
+          "text": "late"
+        },
+        {
+          "id": "t013",
+          "role": "ivy",
+          "ts": "2026-01-04T20:12:35+08:00",
+          "text": "the girl on the same floor, Tori, has a cat. yowls all night. i think it stares at me"
+        },
+        {
+          "id": "t014",
+          "role": "sol",
+          "ts": "2026-01-04T20:13:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t015",
+          "role": "ivy",
+          "ts": "2026-01-04T20:14:40+08:00",
+          "text": "May's on the same rotation. showed me how to write notes. talks way too fast though"
+        },
+        {
+          "id": "t016",
+          "role": "sol",
+          "ts": "2026-01-04T20:16:10+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t017",
+          "role": "ivy",
+          "ts": "2026-01-04T20:16:50+08:00",
+          "text": "lunch was one of those steamed buns from the store. awful. why did i eat that"
+        },
+        {
+          "id": "t018",
+          "role": "sol",
+          "ts": "2026-01-04T20:18:10+08:00",
+          "text": "hmm"
+        },
+        {
+          "id": "t019",
+          "role": "ivy",
+          "ts": "2026-01-04T20:19:05+08:00",
+          "text": "whatever. sleeping. early tomorrow"
+        },
+        {
+          "id": "t020",
+          "role": "sol",
+          "ts": "2026-01-04T20:20:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "date": "2026-01-11",
+      "turns": [
+        {
+          "id": "t021",
+          "role": "ivy",
+          "ts": "2026-01-11T20:05:00+08:00",
+          "text": "Ada taught me to draw blood today. my hand shook like anything. she said everyone's like that first time"
+        },
+        {
+          "id": "t022",
+          "role": "sol",
+          "ts": "2026-01-11T20:05:45+08:00",
+          "text": "practice"
+        },
+        {
+          "id": "t023",
+          "role": "ivy",
+          "ts": "2026-01-11T20:06:45+08:00",
+          "text": "took Bean to Paws for his shot. 12 kilos"
+        },
+        {
+          "id": "t024",
+          "role": "sol",
+          "ts": "2026-01-11T20:08:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t025",
+          "role": "ivy",
+          "ts": "2026-01-11T20:08:50+08:00",
+          "text": "two meals a day is enough. he knows when to stop. i don't want a fat dog"
+        },
+        {
+          "id": "t026",
+          "role": "sol",
+          "ts": "2026-01-11T20:10:20+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t027",
+          "role": "ivy",
+          "ts": "2026-01-11T20:11:00+08:00",
+          "text": "old place is 6200 a month, bills included. cheap, but those stairs are going to kill me"
+        },
+        {
+          "id": "t028",
+          "role": "sol",
+          "ts": "2026-01-11T20:12:20+08:00",
+          "text": "cheap"
+        },
+        {
+          "id": "t029",
+          "role": "ivy",
+          "ts": "2026-01-11T20:13:15+08:00",
+          "text": "bus to the hospital takes forty minutes. longer if traffic's bad. i usually read on the bus"
+        },
+        {
+          "id": "t030",
+          "role": "sol",
+          "ts": "2026-01-11T20:14:25+08:00",
+          "text": "slow"
+        },
+        {
+          "id": "t031",
+          "role": "ivy",
+          "ts": "2026-01-11T20:15:50+08:00",
+          "text": "May works nights too. we can walk back together. better than doing it alone"
+        },
+        {
+          "id": "t032",
+          "role": "sol",
+          "ts": "2026-01-11T20:16:35+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t033",
+          "role": "ivy",
+          "ts": "2026-01-11T20:17:35+08:00",
+          "text": "raining tonight. Bean won't go out. tried pulling him, gave up"
+        },
+        {
+          "id": "t034",
+          "role": "sol",
+          "ts": "2026-01-11T20:18:50+08:00",
+          "text": "tomorrow"
+        },
+        {
+          "id": "t035",
+          "role": "ivy",
+          "ts": "2026-01-11T20:19:40+08:00",
+          "text": "watched a show. the main guy kept talking in english. i didn't get any of it but i liked it"
+        },
+        {
+          "id": "t036",
+          "role": "sol",
+          "ts": "2026-01-11T20:21:10+08:00",
+          "text": "which one"
+        },
+        {
+          "id": "t037",
+          "role": "ivy",
+          "ts": "2026-01-11T20:21:50+08:00",
+          "text": "don't remember the name. super melodramatic. i actually cried at the end, embarrassing"
+        },
+        {
+          "id": "t038",
+          "role": "sol",
+          "ts": "2026-01-11T20:23:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t039",
+          "role": "ivy",
+          "ts": "2026-01-11T20:24:05+08:00",
+          "text": "going to sleep. too tired to talk"
+        },
+        {
+          "id": "t040",
+          "role": "sol",
+          "ts": "2026-01-11T20:25:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "date": "2026-01-18",
+      "turns": [
+        {
+          "id": "t041",
+          "role": "ivy",
+          "ts": "2026-01-18T20:10:00+08:00",
+          "text": "went to the court at the weekend. met a guy called Kai. he was speaking english, thought he was a tourist"
+        },
+        {
+          "id": "t042",
+          "role": "sol",
+          "ts": "2026-01-18T20:10:45+08:00",
+          "text": "oh?"
+        },
+        {
+          "id": "t043",
+          "role": "ivy",
+          "ts": "2026-01-18T20:11:45+08:00",
+          "text": "he works at a coffee shop. said they're short-staffed. asked if i'd be interested"
+        },
+        {
+          "id": "t044",
+          "role": "sol",
+          "ts": "2026-01-18T20:13:00+08:00",
+          "text": "so"
+        },
+        {
+          "id": "t045",
+          "role": "ivy",
+          "ts": "2026-01-18T20:13:50+08:00",
+          "text": "i don't really know how to make coffee. can learn though. the night shift is wrecking me anyway"
+        },
+        {
+          "id": "t046",
+          "role": "sol",
+          "ts": "2026-01-18T20:15:20+08:00",
+          "text": "go"
+        },
+        {
+          "id": "t047",
+          "role": "ivy",
+          "ts": "2026-01-18T20:16:00+08:00",
+          "text": "signed up for the licensing exam in June. need to start studying. i can feel the pressure already"
+        },
+        {
+          "id": "t048",
+          "role": "sol",
+          "ts": "2026-01-18T20:17:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t049",
+          "role": "ivy",
+          "ts": "2026-01-18T20:18:15+08:00",
+          "text": "bought a second-hand bike. 300. for getting around. i suspect i'll die halfway"
+        },
+        {
+          "id": "t050",
+          "role": "sol",
+          "ts": "2026-01-18T20:19:25+08:00",
+          "text": "cheap"
+        },
+        {
+          "id": "t051",
+          "role": "ivy",
+          "ts": "2026-01-18T20:20:50+08:00",
+          "text": "Tori said i'd be late if i cycled to work. she was joking. i half believed her"
+        },
+        {
+          "id": "t052",
+          "role": "sol",
+          "ts": "2026-01-18T20:21:35+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t053",
+          "role": "ivy",
+          "ts": "2026-01-18T20:22:35+08:00",
+          "text": "the hospital ac is freezing. wearing two jackets. people thought i had a fever"
+        },
+        {
+          "id": "t054",
+          "role": "sol",
+          "ts": "2026-01-18T20:23:50+08:00",
+          "text": "cold"
+        },
+        {
+          "id": "t055",
+          "role": "ivy",
+          "ts": "2026-01-18T20:24:40+08:00",
+          "text": "Bean chewed one of my socks. don't know whether to be angry or laugh"
+        },
+        {
+          "id": "t056",
+          "role": "sol",
+          "ts": "2026-01-18T20:26:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t057",
+          "role": "ivy",
+          "ts": "2026-01-18T20:26:50+08:00",
+          "text": "i want to try emergency. too much paperwork in internal. my hand cramps from writing"
+        },
+        {
+          "id": "t058",
+          "role": "sol",
+          "ts": "2026-01-18T20:28:10+08:00",
+          "text": "ask Ada"
+        },
+        {
+          "id": "t059",
+          "role": "ivy",
+          "ts": "2026-01-18T20:29:05+08:00",
+          "text": "whatever. later. no rush"
+        },
+        {
+          "id": "t060",
+          "role": "sol",
+          "ts": "2026-01-18T20:30:15+08:00",
+          "text": "fine"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "date": "2026-01-25",
+      "turns": [
+        {
+          "id": "t061",
+          "role": "ivy",
+          "ts": "2026-01-25T20:15:00+08:00",
+          "text": "decided. quit the convenience store night shift. going to Kai's coffee shop"
+        },
+        {
+          "id": "t062",
+          "role": "sol",
+          "ts": "2026-01-25T20:15:45+08:00",
+          "text": "quick"
+        },
+        {
+          "id": "t063",
+          "role": "ivy",
+          "ts": "2026-01-25T20:16:45+08:00",
+          "text": "62 an hour. ten more than before. but seven in the morning. i've never done mornings in my life"
+        },
+        {
+          "id": "t064",
+          "role": "sol",
+          "ts": "2026-01-25T20:18:00+08:00",
+          "text": "early"
+        },
+        {
+          "id": "t065",
+          "role": "ivy",
+          "ts": "2026-01-25T20:18:50+08:00",
+          "text": "first day, every cup was just foam. Kai laughed. i told him i'd get him back"
+        },
+        {
+          "id": "t066",
+          "role": "sol",
+          "ts": "2026-01-25T20:20:20+08:00",
+          "text": "practice"
+        },
+        {
+          "id": "t067",
+          "role": "ivy",
+          "ts": "2026-01-25T20:21:00+08:00",
+          "text": "Ada asked why i keep yawning. said i can't sleep. actually it's the night shift"
+        },
+        {
+          "id": "t068",
+          "role": "sol",
+          "ts": "2026-01-25T20:22:20+08:00",
+          "text": "rest"
+        },
+        {
+          "id": "t069",
+          "role": "ivy",
+          "ts": "2026-01-25T20:23:15+08:00",
+          "text": "Bean was waiting outside the store this morning. thought he was lost. he'd followed me the whole way"
+        },
+        {
+          "id": "t070",
+          "role": "sol",
+          "ts": "2026-01-25T20:24:25+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t071",
+          "role": "ivy",
+          "ts": "2026-01-25T20:25:50+08:00",
+          "text": "Tori cooked noodles. good, but she put in so much salt i thought her hand was shaking"
+        },
+        {
+          "id": "t072",
+          "role": "sol",
+          "ts": "2026-01-25T20:26:35+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t073",
+          "role": "ivy",
+          "ts": "2026-01-25T20:27:35+08:00",
+          "text": "June exam. got second-hand books, cheap. but there's handwriting all over them from some previous person. annoying"
+        },
+        {
+          "id": "t074",
+          "role": "sol",
+          "ts": "2026-01-25T20:28:50+08:00",
+          "text": "nice"
+        },
+        {
+          "id": "t075",
+          "role": "ivy",
+          "ts": "2026-01-25T20:29:40+08:00",
+          "text": "old place has no lift. carried water up six floors, soaked. next place has to have a lift"
+        },
+        {
+          "id": "t076",
+          "role": "sol",
+          "ts": "2026-01-25T20:31:10+08:00",
+          "text": "hard"
+        },
+        {
+          "id": "t077",
+          "role": "ivy",
+          "ts": "2026-01-25T20:31:50+08:00",
+          "text": "not talking. studying. just one more page then i'll sleep"
+        },
+        {
+          "id": "t078",
+          "role": "sol",
+          "ts": "2026-01-25T20:33:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t079",
+          "role": "ivy",
+          "ts": "2026-01-25T20:34:05+08:00",
+          "text": "oh my phone battery's dying. keeps switching off. i thought someone had cut me off"
+        },
+        {
+          "id": "t080",
+          "role": "sol",
+          "ts": "2026-01-25T20:35:15+08:00",
+          "text": "replace it"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "date": "2026-02-01",
+      "turns": [
+        {
+          "id": "t081",
+          "role": "ivy",
+          "ts": "2026-02-01T20:20:00+08:00",
+          "text": "moved. new place has a lift. no more six floors. declaring my life upgraded"
+        },
+        {
+          "id": "t082",
+          "role": "sol",
+          "ts": "2026-02-01T20:20:45+08:00",
+          "text": "finally"
+        },
+        {
+          "id": "t083",
+          "role": "ivy",
+          "ts": "2026-02-01T20:21:45+08:00",
+          "text": "it's further though. metro to the hospital is twenty-five minutes. faster than the bus but packed"
+        },
+        {
+          "id": "t084",
+          "role": "sol",
+          "ts": "2026-02-01T20:23:00+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t085",
+          "role": "ivy",
+          "ts": "2026-02-01T20:23:50+08:00",
+          "text": "rent's 6800. six hundred more. but it's nicer. i keep telling myself it's worth it"
+        },
+        {
+          "id": "t086",
+          "role": "sol",
+          "ts": "2026-02-01T20:25:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t087",
+          "role": "ivy",
+          "ts": "2026-02-01T20:26:00+08:00",
+          "text": "Bean's settled. there's a park downstairs. he waits by the door every day now"
+        },
+        {
+          "id": "t088",
+          "role": "sol",
+          "ts": "2026-02-01T20:27:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t089",
+          "role": "ivy",
+          "ts": "2026-02-01T20:28:15+08:00",
+          "text": "Tori helped with the boxes. she's strong. i just pointed at things. embarrassing"
+        },
+        {
+          "id": "t090",
+          "role": "sol",
+          "ts": "2026-02-01T20:29:25+08:00",
+          "text": "thanks"
+        },
+        {
+          "id": "t091",
+          "role": "ivy",
+          "ts": "2026-02-01T20:30:50+08:00",
+          "text": "a customer complained at the shop this morning, said the coffee was too cold. i just froze"
+        },
+        {
+          "id": "t092",
+          "role": "sol",
+          "ts": "2026-02-01T20:31:35+08:00",
+          "text": "ask Kai"
+        },
+        {
+          "id": "t093",
+          "role": "ivy",
+          "ts": "2026-02-01T20:32:35+08:00",
+          "text": "Kai said add milk. fixed. i'm too stupid for this"
+        },
+        {
+          "id": "t094",
+          "role": "sol",
+          "ts": "2026-02-01T20:33:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t095",
+          "role": "ivy",
+          "ts": "2026-02-01T20:34:40+08:00",
+          "text": "an old lady at the hospital said my hands were cold. told her they always are. she told me to drink soup"
+        },
+        {
+          "id": "t096",
+          "role": "sol",
+          "ts": "2026-02-01T20:36:10+08:00",
+          "text": "warm them"
+        },
+        {
+          "id": "t097",
+          "role": "ivy",
+          "ts": "2026-02-01T20:36:50+08:00",
+          "text": "hands always cold. nothing to be done"
+        },
+        {
+          "id": "t098",
+          "role": "sol",
+          "ts": "2026-02-01T20:38:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t099",
+          "role": "ivy",
+          "ts": "2026-02-01T20:39:05+08:00",
+          "text": "Bean looked so miserable in thunder. bought him earmuffs. no idea if they'll work"
+        },
+        {
+          "id": "t100",
+          "role": "sol",
+          "ts": "2026-02-01T20:40:15+08:00",
+          "text": "good idea"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "date": "2026-02-08",
+      "turns": [
+        {
+          "id": "t101",
+          "role": "ivy",
+          "ts": "2026-02-08T20:25:00+08:00",
+          "text": "changed clinics. Paws was too far. going to North Vet now, much closer to the new place"
+        },
+        {
+          "id": "t102",
+          "role": "sol",
+          "ts": "2026-02-08T20:25:45+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t103",
+          "role": "ivy",
+          "ts": "2026-02-08T20:26:45+08:00",
+          "text": "doctor says Bean needs three meals a day. two isn't enough. he's eating me out of house and home"
+        },
+        {
+          "id": "t104",
+          "role": "sol",
+          "ts": "2026-02-08T20:28:00+08:00",
+          "text": "three"
+        },
+        {
+          "id": "t105",
+          "role": "ivy",
+          "ts": "2026-02-08T20:28:50+08:00",
+          "text": "Ada says i'm rotating to emergency next month. finally. been waiting ages"
+        },
+        {
+          "id": "t106",
+          "role": "sol",
+          "ts": "2026-02-08T20:30:20+08:00",
+          "text": "finally"
+        },
+        {
+          "id": "t107",
+          "role": "ivy",
+          "ts": "2026-02-08T20:31:00+08:00",
+          "text": "but i'm scared i won't handle it. so many people. i'm worried i'll just stand there"
+        },
+        {
+          "id": "t108",
+          "role": "sol",
+          "ts": "2026-02-08T20:32:20+08:00",
+          "text": "you'll manage"
+        },
+        {
+          "id": "t109",
+          "role": "ivy",
+          "ts": "2026-02-08T20:33:15+08:00",
+          "text": "May says emergency has lots of nights. she wants to move to outpatient"
+        },
+        {
+          "id": "t110",
+          "role": "sol",
+          "ts": "2026-02-08T20:34:25+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t111",
+          "role": "ivy",
+          "ts": "2026-02-08T20:35:50+08:00",
+          "text": "Kai taught me latte art. made a heart that looked like a blob. weirdly proud of it"
+        },
+        {
+          "id": "t112",
+          "role": "sol",
+          "ts": "2026-02-08T20:36:35+08:00",
+          "text": "practice"
+        },
+        {
+          "id": "t113",
+          "role": "ivy",
+          "ts": "2026-02-08T20:37:35+08:00",
+          "text": "my bike's gone from downstairs. must've been stolen. i did lock it. typical"
+        },
+        {
+          "id": "t114",
+          "role": "sol",
+          "ts": "2026-02-08T20:38:50+08:00",
+          "text": "sad"
+        },
+        {
+          "id": "t115",
+          "role": "ivy",
+          "ts": "2026-02-08T20:39:40+08:00",
+          "text": "thought about it all day. whatever. not worth getting angry over"
+        },
+        {
+          "id": "t116",
+          "role": "sol",
+          "ts": "2026-02-08T20:41:10+08:00",
+          "text": "get another"
+        },
+        {
+          "id": "t117",
+          "role": "ivy",
+          "ts": "2026-02-08T20:41:50+08:00",
+          "text": "that big dog at the park chased Bean again. thinking of not going back"
+        },
+        {
+          "id": "t118",
+          "role": "sol",
+          "ts": "2026-02-08T20:43:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t119",
+          "role": "ivy",
+          "ts": "2026-02-08T20:44:05+08:00",
+          "text": "studied till midnight. head's gone. staring at the book and nothing goes in"
+        },
+        {
+          "id": "t120",
+          "role": "sol",
+          "ts": "2026-02-08T20:45:15+08:00",
+          "text": "sleep"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "date": "2026-02-15",
+      "turns": [
+        {
+          "id": "t121",
+          "role": "ivy",
+          "ts": "2026-02-15T20:30:00+08:00",
+          "text": "May really did transfer to outpatient. told me this morning. not on nights with me anymore"
+        },
+        {
+          "id": "t122",
+          "role": "sol",
+          "ts": "2026-02-15T20:30:45+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t123",
+          "role": "ivy",
+          "ts": "2026-02-15T20:31:45+08:00",
+          "text": "my night partner now is Rin. quiet, but really good. i talk to her and she just nods"
+        },
+        {
+          "id": "t124",
+          "role": "sol",
+          "ts": "2026-02-15T20:33:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t125",
+          "role": "ivy",
+          "ts": "2026-02-15T20:33:50+08:00",
+          "text": "weighed Bean at North Vet. 14 kilos. getting fat. i suspect it's my fault"
+        },
+        {
+          "id": "t126",
+          "role": "sol",
+          "ts": "2026-02-15T20:35:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t127",
+          "role": "ivy",
+          "ts": "2026-02-15T20:36:00+08:00",
+          "text": "changed our walk to the beach. not going back to the park. no horrible dog there"
+        },
+        {
+          "id": "t128",
+          "role": "sol",
+          "ts": "2026-02-15T20:37:20+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t129",
+          "role": "ivy",
+          "ts": "2026-02-15T20:38:15+08:00",
+          "text": "since the earmuffs Bean doesn't howl at thunder anymore. finally sleeping through"
+        },
+        {
+          "id": "t130",
+          "role": "sol",
+          "ts": "2026-02-15T20:39:25+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t131",
+          "role": "ivy",
+          "ts": "2026-02-15T20:40:50+08:00",
+          "text": "busy at the shop this morning. i was making coffee with my hands everywhere. one customer just watched me"
+        },
+        {
+          "id": "t132",
+          "role": "sol",
+          "ts": "2026-02-15T20:41:35+08:00",
+          "text": "busy"
+        },
+        {
+          "id": "t133",
+          "role": "ivy",
+          "ts": "2026-02-15T20:42:35+08:00",
+          "text": "Kai says they might hire someone else for the weekend. a guy called Nora"
+        },
+        {
+          "id": "t134",
+          "role": "sol",
+          "ts": "2026-02-15T20:43:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t135",
+          "role": "ivy",
+          "ts": "2026-02-15T20:44:40+08:00",
+          "text": "there's a soy milk place downstairs. really good. had two cups today"
+        },
+        {
+          "id": "t136",
+          "role": "sol",
+          "ts": "2026-02-15T20:46:10+08:00",
+          "text": "nice"
+        },
+        {
+          "id": "t137",
+          "role": "ivy",
+          "ts": "2026-02-15T20:46:50+08:00",
+          "text": "tried making pasta. burned it. don't know how, i followed the recipe"
+        },
+        {
+          "id": "t138",
+          "role": "sol",
+          "ts": "2026-02-15T20:48:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t139",
+          "role": "ivy",
+          "ts": "2026-02-15T20:49:05+08:00",
+          "text": "did laundry till ten. tired. fell asleep in the ten minutes waiting for the machine"
+        },
+        {
+          "id": "t140",
+          "role": "sol",
+          "ts": "2026-02-15T20:50:15+08:00",
+          "text": "sleep"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "date": "2026-02-22",
+      "turns": [
+        {
+          "id": "t141",
+          "role": "ivy",
+          "ts": "2026-02-22T20:00:00+08:00",
+          "text": "got a raise. 68 an hour. Kai told me. didn't know what to say"
+        },
+        {
+          "id": "t142",
+          "role": "sol",
+          "ts": "2026-02-22T20:00:45+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t143",
+          "role": "ivy",
+          "ts": "2026-02-22T20:01:45+08:00",
+          "text": "told him i'm only doing weekends from next month. need to study. done with nights"
+        },
+        {
+          "id": "t144",
+          "role": "sol",
+          "ts": "2026-02-22T20:03:00+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t145",
+          "role": "ivy",
+          "ts": "2026-02-22T20:03:50+08:00",
+          "text": "exam got moved. June's gone, it's September now. relieved but i still have to wait"
+        },
+        {
+          "id": "t146",
+          "role": "sol",
+          "ts": "2026-02-22T20:05:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t147",
+          "role": "ivy",
+          "ts": "2026-02-22T20:06:00+08:00",
+          "text": "Tori's moving out next month. going to live with a friend in another district. bit sad"
+        },
+        {
+          "id": "t148",
+          "role": "sol",
+          "ts": "2026-02-22T20:07:20+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t149",
+          "role": "ivy",
+          "ts": "2026-02-22T20:08:15+08:00",
+          "text": "new roommate's called Rue. keeps fish, not cats. very quiet. hope we're not too quiet together"
+        },
+        {
+          "id": "t150",
+          "role": "sol",
+          "ts": "2026-02-22T20:09:25+08:00",
+          "text": "fish"
+        },
+        {
+          "id": "t151",
+          "role": "ivy",
+          "ts": "2026-02-22T20:10:50+08:00",
+          "text": "Rue works early, gets back at night. no clash. lucky"
+        },
+        {
+          "id": "t152",
+          "role": "sol",
+          "ts": "2026-02-22T20:11:35+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t153",
+          "role": "ivy",
+          "ts": "2026-02-22T20:12:35+08:00",
+          "text": "first day in emergency. loads of cases. i just stood there. Ada kept looking at me"
+        },
+        {
+          "id": "t154",
+          "role": "sol",
+          "ts": "2026-02-22T20:13:50+08:00",
+          "text": "you'll learn"
+        },
+        {
+          "id": "t155",
+          "role": "ivy",
+          "ts": "2026-02-22T20:14:40+08:00",
+          "text": "Ada's not my senior anymore. someone else is handling emergency. still getting used to it"
+        },
+        {
+          "id": "t156",
+          "role": "sol",
+          "ts": "2026-02-22T20:16:10+08:00",
+          "text": "who"
+        },
+        {
+          "id": "t157",
+          "role": "ivy",
+          "ts": "2026-02-22T20:16:50+08:00",
+          "text": "not familiar yet. whatever. give it time"
+        },
+        {
+          "id": "t158",
+          "role": "sol",
+          "ts": "2026-02-22T20:18:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t159",
+          "role": "ivy",
+          "ts": "2026-02-22T20:19:05+08:00",
+          "text": "Bean curled up on me tonight. warm. he does this all the time. i love it actually"
+        },
+        {
+          "id": "t160",
+          "role": "sol",
+          "ts": "2026-02-22T20:20:15+08:00",
+          "text": "good"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "date": "2026-03-01",
+      "turns": [
+        {
+          "id": "t161",
+          "role": "ivy",
+          "ts": "2026-03-01T20:05:00+08:00",
+          "text": "my senior in emergency's called Wren. strict, but teaches well. scared of her more than Ada"
+        },
+        {
+          "id": "t162",
+          "role": "sol",
+          "ts": "2026-03-01T20:05:45+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t163",
+          "role": "ivy",
+          "ts": "2026-03-01T20:06:45+08:00",
+          "text": "bought another bike. second-hand, 350. locked it this time. don't trust thieves that much"
+        },
+        {
+          "id": "t164",
+          "role": "sol",
+          "ts": "2026-03-01T20:08:00+08:00",
+          "text": "wise"
+        },
+        {
+          "id": "t165",
+          "role": "ivy",
+          "ts": "2026-03-01T20:08:50+08:00",
+          "text": "Bean's got a new collar. blue. very loud. he doesn't look too happy about it"
+        },
+        {
+          "id": "t166",
+          "role": "sol",
+          "ts": "2026-03-01T20:10:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t167",
+          "role": "ivy",
+          "ts": "2026-03-01T20:11:00+08:00",
+          "text": "Rue cooked dinner. better than Tori's. i don't dare tell Tori that"
+        },
+        {
+          "id": "t168",
+          "role": "sol",
+          "ts": "2026-03-01T20:12:20+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t169",
+          "role": "ivy",
+          "ts": "2026-03-01T20:13:15+08:00",
+          "text": "hospital lunch was awful. bought a steamed bun again. still a steamed bun. i can't escape this"
+        },
+        {
+          "id": "t170",
+          "role": "sol",
+          "ts": "2026-03-01T20:14:25+08:00",
+          "text": "again"
+        },
+        {
+          "id": "t171",
+          "role": "ivy",
+          "ts": "2026-03-01T20:15:50+08:00",
+          "text": "heavy rain. thought the cafe by the metro was Kai's. went in before i noticed"
+        },
+        {
+          "id": "t172",
+          "role": "sol",
+          "ts": "2026-03-01T20:16:35+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t173",
+          "role": "ivy",
+          "ts": "2026-03-01T20:17:35+08:00",
+          "text": "no, different one. blind. and i bought a terrible drink"
+        },
+        {
+          "id": "t174",
+          "role": "sol",
+          "ts": "2026-03-01T20:18:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t175",
+          "role": "ivy",
+          "ts": "2026-03-01T20:19:40+08:00",
+          "text": "studying made me want to throw up. going out for some air"
+        },
+        {
+          "id": "t176",
+          "role": "sol",
+          "ts": "2026-03-01T20:21:10+08:00",
+          "text": "go"
+        },
+        {
+          "id": "t177",
+          "role": "ivy",
+          "ts": "2026-03-01T20:21:50+08:00",
+          "text": "wind at the beach. Bean's fur's a mess. he looks offended"
+        },
+        {
+          "id": "t178",
+          "role": "sol",
+          "ts": "2026-03-01T20:23:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t179",
+          "role": "ivy",
+          "ts": "2026-03-01T20:24:05+08:00",
+          "text": "back. tired. don't feel like talking"
+        },
+        {
+          "id": "t180",
+          "role": "sol",
+          "ts": "2026-03-01T20:25:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "date": "2026-03-08",
+      "turns": [
+        {
+          "id": "t181",
+          "role": "ivy",
+          "ts": "2026-03-08T20:10:00+08:00",
+          "text": "Kai quit. said he's going to do a course. i didn't know what to say"
+        },
+        {
+          "id": "t182",
+          "role": "sol",
+          "ts": "2026-03-08T20:10:45+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t183",
+          "role": "ivy",
+          "ts": "2026-03-08T20:11:45+08:00",
+          "text": "Jude's showing me the coffee now. makes it really strong. i miss Kai's weaker stuff"
+        },
+        {
+          "id": "t184",
+          "role": "sol",
+          "ts": "2026-03-08T20:13:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t185",
+          "role": "ivy",
+          "ts": "2026-03-08T20:13:50+08:00",
+          "text": "September exam. signed up, paid. no backing out now. pressure is real"
+        },
+        {
+          "id": "t186",
+          "role": "sol",
+          "ts": "2026-03-08T20:15:20+08:00",
+          "text": "done"
+        },
+        {
+          "id": "t187",
+          "role": "ivy",
+          "ts": "2026-03-08T20:16:00+08:00",
+          "text": "an old man on nights was funny. said i looked like his granddaughter. didn't know what to say"
+        },
+        {
+          "id": "t188",
+          "role": "sol",
+          "ts": "2026-03-08T20:17:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t189",
+          "role": "ivy",
+          "ts": "2026-03-08T20:18:15+08:00",
+          "text": "just chatting. not talking about that. don't want to remember it"
+        },
+        {
+          "id": "t190",
+          "role": "sol",
+          "ts": "2026-03-08T20:19:25+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t191",
+          "role": "ivy",
+          "ts": "2026-03-08T20:20:50+08:00",
+          "text": "Rue's fish is called bubble. it stares at me all day. i think it knows me"
+        },
+        {
+          "id": "t192",
+          "role": "sol",
+          "ts": "2026-03-08T20:21:35+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t193",
+          "role": "ivy",
+          "ts": "2026-03-08T20:22:35+08:00",
+          "text": "lift's been broken two days. stairs again. my family would laugh at me"
+        },
+        {
+          "id": "t194",
+          "role": "sol",
+          "ts": "2026-03-08T20:23:50+08:00",
+          "text": "unlucky"
+        },
+        {
+          "id": "t195",
+          "role": "ivy",
+          "ts": "2026-03-08T20:24:40+08:00",
+          "text": "Bean was delighted the lift broke. thought he could go upstairs. dog's a genius"
+        },
+        {
+          "id": "t196",
+          "role": "sol",
+          "ts": "2026-03-08T20:26:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t197",
+          "role": "ivy",
+          "ts": "2026-03-08T20:26:50+08:00",
+          "text": "forgot my keys today. sat in the hallway half an hour thinking about my life"
+        },
+        {
+          "id": "t198",
+          "role": "sol",
+          "ts": "2026-03-08T20:28:10+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t199",
+          "role": "ivy",
+          "ts": "2026-03-08T20:29:05+08:00",
+          "text": "lucky Rue got back early. otherwise i'd be sleeping in the corridor"
+        },
+        {
+          "id": "t200",
+          "role": "sol",
+          "ts": "2026-03-08T20:30:15+08:00",
+          "text": "lucky"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "date": "2026-03-15",
+      "turns": [
+        {
+          "id": "t201",
+          "role": "ivy",
+          "ts": "2026-03-15T20:15:00+08:00",
+          "text": "emergency is busy. i'm used to it now, not scared. but i come home completely empty"
+        },
+        {
+          "id": "t202",
+          "role": "sol",
+          "ts": "2026-03-15T20:15:45+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t203",
+          "role": "ivy",
+          "ts": "2026-03-15T20:16:45+08:00",
+          "text": "Wren taught me stitches. mine look awful. she looked at them, didn't tell me off, just sighed"
+        },
+        {
+          "id": "t204",
+          "role": "sol",
+          "ts": "2026-03-15T20:18:00+08:00",
+          "text": "practice"
+        },
+        {
+          "id": "t205",
+          "role": "ivy",
+          "ts": "2026-03-15T20:18:50+08:00",
+          "text": "weekend at the shop. Jude said my latte art's better. rare praise from him"
+        },
+        {
+          "id": "t206",
+          "role": "sol",
+          "ts": "2026-03-15T20:20:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t207",
+          "role": "ivy",
+          "ts": "2026-03-15T20:21:00+08:00",
+          "text": "May's in outpatient. says she finishes on time. i'm so jealous i could cry"
+        },
+        {
+          "id": "t208",
+          "role": "sol",
+          "ts": "2026-03-15T20:22:20+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t209",
+          "role": "ivy",
+          "ts": "2026-03-15T20:23:15+08:00",
+          "text": "Bean now sleeps through thunder. didn't react at all last time. weirdly i'm not used to it"
+        },
+        {
+          "id": "t210",
+          "role": "sol",
+          "ts": "2026-03-15T20:24:25+08:00",
+          "text": "really"
+        },
+        {
+          "id": "t211",
+          "role": "ivy",
+          "ts": "2026-03-15T20:25:50+08:00",
+          "text": "it's the earmuffs. at least i bought something useful for once"
+        },
+        {
+          "id": "t212",
+          "role": "sol",
+          "ts": "2026-03-15T20:26:35+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t213",
+          "role": "ivy",
+          "ts": "2026-03-15T20:27:35+08:00",
+          "text": "metro to the hospital's twenty-five minutes. much faster. can read a couple of pages on the way"
+        },
+        {
+          "id": "t214",
+          "role": "sol",
+          "ts": "2026-03-15T20:28:50+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t215",
+          "role": "ivy",
+          "ts": "2026-03-15T20:29:40+08:00",
+          "text": "Rue bought another fish today. called stripe. said she wanted a pair. i don't get it"
+        },
+        {
+          "id": "t216",
+          "role": "sol",
+          "ts": "2026-03-15T20:31:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t217",
+          "role": "ivy",
+          "ts": "2026-03-15T20:31:50+08:00",
+          "text": "lunch was a rice ball, the convenience store kind. nostalgic. i used to think it was gross"
+        },
+        {
+          "id": "t218",
+          "role": "sol",
+          "ts": "2026-03-15T20:33:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t219",
+          "role": "ivy",
+          "ts": "2026-03-15T20:34:05+08:00",
+          "text": "tired. not talking. been sitting here five minutes without moving"
+        },
+        {
+          "id": "t220",
+          "role": "sol",
+          "ts": "2026-03-15T20:35:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "date": "2026-03-22",
+      "turns": [
+        {
+          "id": "t221",
+          "role": "ivy",
+          "ts": "2026-03-22T20:20:00+08:00",
+          "text": "vet says Bean needs to lose weight, 14 kilos is too much. i told him Bean isn't fat. he rolled his eyes"
+        },
+        {
+          "id": "t222",
+          "role": "sol",
+          "ts": "2026-03-22T20:20:45+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t223",
+          "role": "ivy",
+          "ts": "2026-03-22T20:21:45+08:00",
+          "text": "rent's 6800 but there's a lift. i accept. everything has a price"
+        },
+        {
+          "id": "t224",
+          "role": "sol",
+          "ts": "2026-03-22T20:23:00+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t225",
+          "role": "ivy",
+          "ts": "2026-03-22T20:23:50+08:00",
+          "text": "a customer gave me flowers at the weekend. Jude laughed. i said it was just politeness"
+        },
+        {
+          "id": "t226",
+          "role": "sol",
+          "ts": "2026-03-22T20:25:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t227",
+          "role": "ivy",
+          "ts": "2026-03-22T20:26:00+08:00",
+          "text": "there's an intern at emergency called Rey. always telling jokes. the whole team laughs"
+        },
+        {
+          "id": "t228",
+          "role": "sol",
+          "ts": "2026-03-22T20:27:20+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t229",
+          "role": "ivy",
+          "ts": "2026-03-22T20:28:15+08:00",
+          "text": "Rey's not a patient, just another intern. had to explain it three times last time"
+        },
+        {
+          "id": "t230",
+          "role": "sol",
+          "ts": "2026-03-22T20:29:25+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t231",
+          "role": "ivy",
+          "ts": "2026-03-22T20:30:50+08:00",
+          "text": "blue collar broke. bought a red one. he looks like a different dog in it"
+        },
+        {
+          "id": "t232",
+          "role": "sol",
+          "ts": "2026-03-22T20:31:35+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t233",
+          "role": "ivy",
+          "ts": "2026-03-22T20:32:35+08:00",
+          "text": "remember when the exam was meant to be in June. glad it moved. i'd be mad by now"
+        },
+        {
+          "id": "t234",
+          "role": "sol",
+          "ts": "2026-03-22T20:33:50+08:00",
+          "text": "yeah"
+        },
+        {
+          "id": "t235",
+          "role": "ivy",
+          "ts": "2026-03-22T20:34:40+08:00",
+          "text": "Tori sent photos. her new place is huge. a bit jealous but genuinely happy for her"
+        },
+        {
+          "id": "t236",
+          "role": "sol",
+          "ts": "2026-03-22T20:36:10+08:00",
+          "text": "nice"
+        },
+        {
+          "id": "t237",
+          "role": "ivy",
+          "ts": "2026-03-22T20:36:50+08:00",
+          "text": "studying. not chatting. i'll put the phone down after this"
+        },
+        {
+          "id": "t238",
+          "role": "sol",
+          "ts": "2026-03-22T20:38:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t239",
+          "role": "ivy",
+          "ts": "2026-03-22T20:39:05+08:00",
+          "text": "Bean's asleep. i'm just sitting here. the ac is loud"
+        },
+        {
+          "id": "t240",
+          "role": "sol",
+          "ts": "2026-03-22T20:40:15+08:00",
+          "text": "fine"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "date": "2026-03-29",
+      "turns": [
+        {
+          "id": "t241",
+          "role": "ivy",
+          "ts": "2026-03-29T20:25:00+08:00",
+          "text": "day off. slept till i woke up. so good i didn't want to get up"
+        },
+        {
+          "id": "t242",
+          "role": "sol",
+          "ts": "2026-03-29T20:25:45+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t243",
+          "role": "ivy",
+          "ts": "2026-03-29T20:26:45+08:00",
+          "text": "took Bean to the beach. he chased waves and got soaked. don't know whether to laugh"
+        },
+        {
+          "id": "t244",
+          "role": "sol",
+          "ts": "2026-03-29T20:28:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t245",
+          "role": "ivy",
+          "ts": "2026-03-29T20:28:50+08:00",
+          "text": "Rue made soup. really good. she looks after me. i feel bad sometimes"
+        },
+        {
+          "id": "t246",
+          "role": "sol",
+          "ts": "2026-03-29T20:30:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t247",
+          "role": "ivy",
+          "ts": "2026-03-29T20:31:00+08:00",
+          "text": "only doing the shop at weekends, studying on weekdays. better. finally have a rhythm"
+        },
+        {
+          "id": "t248",
+          "role": "sol",
+          "ts": "2026-03-29T20:32:20+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t249",
+          "role": "ivy",
+          "ts": "2026-03-29T20:33:15+08:00",
+          "text": "Wren says my knots are bad. need practice. my hands hurt"
+        },
+        {
+          "id": "t250",
+          "role": "sol",
+          "ts": "2026-03-29T20:34:25+08:00",
+          "text": "practice"
+        },
+        {
+          "id": "t251",
+          "role": "ivy",
+          "ts": "2026-03-29T20:35:50+08:00",
+          "text": "hospital lunch had soup today, finally not frozen food. i actually said thank you"
+        },
+        {
+          "id": "t252",
+          "role": "sol",
+          "ts": "2026-03-29T20:36:35+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t253",
+          "role": "ivy",
+          "ts": "2026-03-29T20:37:35+08:00",
+          "text": "Bean isn't used to the red collar. keeps scratching. does he know he changed colour"
+        },
+        {
+          "id": "t254",
+          "role": "sol",
+          "ts": "2026-03-29T20:38:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t255",
+          "role": "ivy",
+          "ts": "2026-03-29T20:39:40+08:00",
+          "text": "was reading on the metro and missed my stop. i know this route so well now"
+        },
+        {
+          "id": "t256",
+          "role": "sol",
+          "ts": "2026-03-29T20:41:10+08:00",
+          "text": "happens"
+        },
+        {
+          "id": "t257",
+          "role": "ivy",
+          "ts": "2026-03-29T20:41:50+08:00",
+          "text": "got home late. Rue didn't say anything. just left food on the table"
+        },
+        {
+          "id": "t258",
+          "role": "sol",
+          "ts": "2026-03-29T20:43:10+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t259",
+          "role": "ivy",
+          "ts": "2026-03-29T20:44:05+08:00",
+          "text": "tired. sleeping. talked too much today"
+        },
+        {
+          "id": "t260",
+          "role": "sol",
+          "ts": "2026-03-29T20:45:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "date": "2026-04-05",
+      "turns": [
+        {
+          "id": "t261",
+          "role": "ivy",
+          "ts": "2026-04-05T20:30:00+08:00",
+          "text": "September's getting close. studying till my head hurts. but i don't dare stop"
+        },
+        {
+          "id": "t262",
+          "role": "sol",
+          "ts": "2026-04-05T20:30:45+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t263",
+          "role": "ivy",
+          "ts": "2026-04-05T20:31:45+08:00",
+          "text": "Jude taught me latte at the weekend. better now. finally not making dishwater"
+        },
+        {
+          "id": "t264",
+          "role": "sol",
+          "ts": "2026-04-05T20:33:00+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t265",
+          "role": "ivy",
+          "ts": "2026-04-05T20:33:50+08:00",
+          "text": "May sent a photo of outpatient. she seems happier. glad for her"
+        },
+        {
+          "id": "t266",
+          "role": "sol",
+          "ts": "2026-04-05T20:35:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t267",
+          "role": "ivy",
+          "ts": "2026-04-05T20:36:00+08:00",
+          "text": "emergency was quiet today. strange. i'm not used to it, keeps feeling like something will happen"
+        },
+        {
+          "id": "t268",
+          "role": "sol",
+          "ts": "2026-04-05T20:37:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t269",
+          "role": "ivy",
+          "ts": "2026-04-05T20:38:15+08:00",
+          "text": "Bean's definitely fatter on three meals. i refuse to accept responsibility"
+        },
+        {
+          "id": "t270",
+          "role": "sol",
+          "ts": "2026-04-05T20:39:25+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t271",
+          "role": "ivy",
+          "ts": "2026-04-05T20:40:50+08:00",
+          "text": "vet told me to cut the snacks. i don't listen. feed him as soon as i get home"
+        },
+        {
+          "id": "t272",
+          "role": "sol",
+          "ts": "2026-04-05T20:41:35+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t273",
+          "role": "ivy",
+          "ts": "2026-04-05T20:42:35+08:00",
+          "text": "Rue's bubble went missing. looked for half a day. i helped but had no idea what i was doing"
+        },
+        {
+          "id": "t274",
+          "role": "sol",
+          "ts": "2026-04-05T20:43:50+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t275",
+          "role": "ivy",
+          "ts": "2026-04-05T20:44:40+08:00",
+          "text": "it was in the filter. she laughed too"
+        },
+        {
+          "id": "t276",
+          "role": "sol",
+          "ts": "2026-04-05T20:46:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t277",
+          "role": "ivy",
+          "ts": "2026-04-05T20:46:50+08:00",
+          "text": "lost my umbrella today. probably left it at the hospital. it was new"
+        },
+        {
+          "id": "t278",
+          "role": "sol",
+          "ts": "2026-04-05T20:48:10+08:00",
+          "text": "find it"
+        },
+        {
+          "id": "t279",
+          "role": "ivy",
+          "ts": "2026-04-05T20:49:05+08:00",
+          "text": "whatever. deal with it tomorrow. can't be bothered to move"
+        },
+        {
+          "id": "t280",
+          "role": "sol",
+          "ts": "2026-04-05T20:50:15+08:00",
+          "text": "ok"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "date": "2026-04-12",
+      "turns": [
+        {
+          "id": "t281",
+          "role": "ivy",
+          "ts": "2026-04-12T20:00:00+08:00",
+          "text": "maybe i've got used to moving. new place is actually fine. i complained too much"
+        },
+        {
+          "id": "t282",
+          "role": "sol",
+          "ts": "2026-04-12T20:00:45+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t283",
+          "role": "ivy",
+          "ts": "2026-04-12T20:01:45+08:00",
+          "text": "twenty-five minutes on the metro. i know all the station names by heart. is that a skill"
+        },
+        {
+          "id": "t284",
+          "role": "sol",
+          "ts": "2026-04-12T20:03:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t285",
+          "role": "ivy",
+          "ts": "2026-04-12T20:03:50+08:00",
+          "text": "Bean made a friend at the beach, a dog called Arlo. waits for him every day. like a date"
+        },
+        {
+          "id": "t286",
+          "role": "sol",
+          "ts": "2026-04-12T20:05:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t287",
+          "role": "ivy",
+          "ts": "2026-04-12T20:06:00+08:00",
+          "text": "Arlo's owner said he's scared of thunder too. i said mine isn't anymore. felt very pleased with myself"
+        },
+        {
+          "id": "t288",
+          "role": "sol",
+          "ts": "2026-04-12T20:07:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t289",
+          "role": "ivy",
+          "ts": "2026-04-12T20:08:15+08:00",
+          "text": "shop was busy at the weekend. Jude run off his feet. i just got in the way"
+        },
+        {
+          "id": "t290",
+          "role": "sol",
+          "ts": "2026-04-12T20:09:25+08:00",
+          "text": "busy"
+        },
+        {
+          "id": "t291",
+          "role": "ivy",
+          "ts": "2026-04-12T20:10:50+08:00",
+          "text": "my hand shakes. spilled half a cup on a customer's table today"
+        },
+        {
+          "id": "t292",
+          "role": "sol",
+          "ts": "2026-04-12T20:11:35+08:00",
+          "text": "careful"
+        },
+        {
+          "id": "t293",
+          "role": "ivy",
+          "ts": "2026-04-12T20:12:35+08:00",
+          "text": "Wren praised me today. i was over the moon. told Bean about it when i got home"
+        },
+        {
+          "id": "t294",
+          "role": "sol",
+          "ts": "2026-04-12T20:13:50+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t295",
+          "role": "ivy",
+          "ts": "2026-04-12T20:14:40+08:00",
+          "text": "Rin says i'm improving fast. she rarely praises anyone, so i believed it"
+        },
+        {
+          "id": "t296",
+          "role": "sol",
+          "ts": "2026-04-12T20:16:10+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t297",
+          "role": "ivy",
+          "ts": "2026-04-12T20:16:50+08:00",
+          "text": "studied till early morning, coffee instead of water. heart's going fast now"
+        },
+        {
+          "id": "t298",
+          "role": "sol",
+          "ts": "2026-04-12T20:18:10+08:00",
+          "text": "don't"
+        },
+        {
+          "id": "t299",
+          "role": "ivy",
+          "ts": "2026-04-12T20:19:05+08:00",
+          "text": "whatever. sleeping. deal with it tomorrow"
+        },
+        {
+          "id": "t300",
+          "role": "sol",
+          "ts": "2026-04-12T20:20:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "date": "2026-04-19",
+      "turns": [
+        {
+          "id": "t301",
+          "role": "ivy",
+          "ts": "2026-04-19T20:05:00+08:00",
+          "text": "finished the shop at the weekend, came home smelling of coffee. i can smell it myself, ridiculous"
+        },
+        {
+          "id": "t302",
+          "role": "sol",
+          "ts": "2026-04-19T20:05:45+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t303",
+          "role": "ivy",
+          "ts": "2026-04-19T20:06:45+08:00",
+          "text": "Jude asked if i wanted an extra day. i said no, need to study. he lost interest"
+        },
+        {
+          "id": "t304",
+          "role": "sol",
+          "ts": "2026-04-19T20:08:00+08:00",
+          "text": "fine"
+        },
+        {
+          "id": "t305",
+          "role": "ivy",
+          "ts": "2026-04-19T20:08:50+08:00",
+          "text": "Rue cooked fish. said it's good for the brain. don't know if it works but it was nice"
+        },
+        {
+          "id": "t306",
+          "role": "sol",
+          "ts": "2026-04-19T20:10:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t307",
+          "role": "ivy",
+          "ts": "2026-04-19T20:11:00+08:00",
+          "text": "Bean smelled the fish and sat outside the kitchen. thinks it's for him"
+        },
+        {
+          "id": "t308",
+          "role": "sol",
+          "ts": "2026-04-19T20:12:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t309",
+          "role": "ivy",
+          "ts": "2026-04-19T20:13:15+08:00",
+          "text": "emergency night shift again. me and Rin. we don't talk much, the two of us"
+        },
+        {
+          "id": "t310",
+          "role": "sol",
+          "ts": "2026-04-19T20:14:25+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t311",
+          "role": "ivy",
+          "ts": "2026-04-19T20:15:50+08:00",
+          "text": "Rin says emergency has more nights than outpatient. she wants to move too. i said if you all go i'm stuck here"
+        },
+        {
+          "id": "t312",
+          "role": "sol",
+          "ts": "2026-04-19T20:16:35+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t313",
+          "role": "ivy",
+          "ts": "2026-04-19T20:17:35+08:00",
+          "text": "i said outpatient finishes on time. she was jealous. felt awful saying it"
+        },
+        {
+          "id": "t314",
+          "role": "sol",
+          "ts": "2026-04-19T20:18:50+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t315",
+          "role": "ivy",
+          "ts": "2026-04-19T20:19:40+08:00",
+          "text": "hospital ac still freezing. brought another jacket. Rey said i look like an onion"
+        },
+        {
+          "id": "t316",
+          "role": "sol",
+          "ts": "2026-04-19T20:21:10+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t317",
+          "role": "ivy",
+          "ts": "2026-04-19T20:21:50+08:00",
+          "text": "found my umbrella. still in lost and found. can't believe it was there"
+        },
+        {
+          "id": "t318",
+          "role": "sol",
+          "ts": "2026-04-19T20:23:10+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t319",
+          "role": "ivy",
+          "ts": "2026-04-19T20:24:05+08:00",
+          "text": "tired. not talking. typing this lying on the bed"
+        },
+        {
+          "id": "t320",
+          "role": "sol",
+          "ts": "2026-04-19T20:25:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "date": "2026-04-26",
+      "turns": [
+        {
+          "id": "t321",
+          "role": "ivy",
+          "ts": "2026-04-26T20:10:00+08:00",
+          "text": "September's getting closer. i'm nervous. not about the questions, about waiting for the result"
+        },
+        {
+          "id": "t322",
+          "role": "sol",
+          "ts": "2026-04-26T20:10:45+08:00",
+          "text": "you'll be fine"
+        },
+        {
+          "id": "t323",
+          "role": "ivy",
+          "ts": "2026-04-26T20:11:45+08:00",
+          "text": "Jude taught me to write on the board at the weekend. my handwriting's awful. he said as long as it's readable"
+        },
+        {
+          "id": "t324",
+          "role": "sol",
+          "ts": "2026-04-26T20:13:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t325",
+          "role": "ivy",
+          "ts": "2026-04-26T20:13:50+08:00",
+          "text": "May asked me for dinner. she finishes early in outpatient. i want to go but i'm at the shop"
+        },
+        {
+          "id": "t326",
+          "role": "sol",
+          "ts": "2026-04-26T20:15:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t327",
+          "role": "ivy",
+          "ts": "2026-04-26T20:16:00+08:00",
+          "text": "told her i work weekends and study on weekdays. no time. she said i'm crazy"
+        },
+        {
+          "id": "t328",
+          "role": "sol",
+          "ts": "2026-04-26T20:17:20+08:00",
+          "text": "busy"
+        },
+        {
+          "id": "t329",
+          "role": "ivy",
+          "ts": "2026-04-26T20:18:15+08:00",
+          "text": "Bean's still 14. vet said it's fine. finally not getting told off"
+        },
+        {
+          "id": "t330",
+          "role": "sol",
+          "ts": "2026-04-26T20:19:25+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t331",
+          "role": "ivy",
+          "ts": "2026-04-26T20:20:50+08:00",
+          "text": "he's used to the red collar, not scratching anymore. relief"
+        },
+        {
+          "id": "t332",
+          "role": "sol",
+          "ts": "2026-04-26T20:21:35+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t333",
+          "role": "ivy",
+          "ts": "2026-04-26T20:22:35+08:00",
+          "text": "Arlo didn't come to the beach today. i miss him a bit. i won't admit it"
+        },
+        {
+          "id": "t334",
+          "role": "sol",
+          "ts": "2026-04-26T20:23:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t335",
+          "role": "ivy",
+          "ts": "2026-04-26T20:24:40+08:00",
+          "text": "Rue got new filter stuff. bubble has a home now. she's very serious about it"
+        },
+        {
+          "id": "t336",
+          "role": "sol",
+          "ts": "2026-04-26T20:26:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t337",
+          "role": "ivy",
+          "ts": "2026-04-26T20:26:50+08:00",
+          "text": "missed the metro stop again, reading. i'm used to it now"
+        },
+        {
+          "id": "t338",
+          "role": "sol",
+          "ts": "2026-04-26T20:28:10+08:00",
+          "text": "again"
+        },
+        {
+          "id": "t339",
+          "role": "ivy",
+          "ts": "2026-04-26T20:29:05+08:00",
+          "text": "really tired. sat on the bench at the station for ten minutes, didn't move"
+        },
+        {
+          "id": "t340",
+          "role": "sol",
+          "ts": "2026-04-26T20:30:15+08:00",
+          "text": "sleep"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "date": "2026-05-10",
+      "turns": [
+        {
+          "id": "t341",
+          "role": "ivy",
+          "ts": "2026-05-10T20:15:00+08:00",
+          "text": "there's an intern at the hospital called Rey. bought me coffee today. i was surprised"
+        },
+        {
+          "id": "t342",
+          "role": "sol",
+          "ts": "2026-05-10T20:15:45+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t343",
+          "role": "ivy",
+          "ts": "2026-05-10T20:16:45+08:00",
+          "text": "i said i can make my own. he didn't believe me. decided to prove it"
+        },
+        {
+          "id": "t344",
+          "role": "sol",
+          "ts": "2026-05-10T20:18:00+08:00",
+          "text": "sure"
+        },
+        {
+          "id": "t345",
+          "role": "ivy",
+          "ts": "2026-05-10T20:18:50+08:00",
+          "text": "made him one at the weekend. he said it was strong. can't tell if he meant it"
+        },
+        {
+          "id": "t346",
+          "role": "sol",
+          "ts": "2026-05-10T20:20:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t347",
+          "role": "ivy",
+          "ts": "2026-05-10T20:21:00+08:00",
+          "text": "Jude heard and got annoyed, said his is the proper one. i don't want to be in the middle"
+        },
+        {
+          "id": "t348",
+          "role": "sol",
+          "ts": "2026-05-10T20:22:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t349",
+          "role": "ivy",
+          "ts": "2026-05-10T20:23:15+08:00",
+          "text": "actually i prefer it weaker. told Rey. he said he does too"
+        },
+        {
+          "id": "t350",
+          "role": "sol",
+          "ts": "2026-05-10T20:24:25+08:00",
+          "text": "same"
+        },
+        {
+          "id": "t351",
+          "role": "ivy",
+          "ts": "2026-05-10T20:25:50+08:00",
+          "text": "Bean had three meals today and slept like a pig. i could hear him snoring"
+        },
+        {
+          "id": "t352",
+          "role": "sol",
+          "ts": "2026-05-10T20:26:35+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t353",
+          "role": "ivy",
+          "ts": "2026-05-10T20:27:35+08:00",
+          "text": "Wren said my stitches are a bit better. she said it flatly but i wrote it down"
+        },
+        {
+          "id": "t354",
+          "role": "sol",
+          "ts": "2026-05-10T20:28:50+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t355",
+          "role": "ivy",
+          "ts": "2026-05-10T20:29:40+08:00",
+          "text": "Rin says she might move to outpatient next month, same as May. then it's just me in emergency"
+        },
+        {
+          "id": "t356",
+          "role": "sol",
+          "ts": "2026-05-10T20:31:10+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t357",
+          "role": "ivy",
+          "ts": "2026-05-10T20:31:50+08:00",
+          "text": "don't know if i should be happy. anyway i'll manage"
+        },
+        {
+          "id": "t358",
+          "role": "sol",
+          "ts": "2026-05-10T20:33:10+08:00",
+          "text": "you'll cope"
+        },
+        {
+          "id": "t359",
+          "role": "ivy",
+          "ts": "2026-05-10T20:34:05+08:00",
+          "text": "not talking. been staring at the ceiling for ten minutes"
+        },
+        {
+          "id": "t360",
+          "role": "sol",
+          "ts": "2026-05-10T20:35:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "date": "2026-05-24",
+      "turns": [
+        {
+          "id": "t361",
+          "role": "ivy",
+          "ts": "2026-05-24T20:20:00+08:00",
+          "text": "near the end of the month. don't know if i get time off. hospital rota makes no sense"
+        },
+        {
+          "id": "t362",
+          "role": "sol",
+          "ts": "2026-05-24T20:20:45+08:00",
+          "text": "check"
+        },
+        {
+          "id": "t363",
+          "role": "ivy",
+          "ts": "2026-05-24T20:21:45+08:00",
+          "text": "Rue's going home for a few days. asked if i'm coming. i said i'll think about it"
+        },
+        {
+          "id": "t364",
+          "role": "sol",
+          "ts": "2026-05-24T20:23:00+08:00",
+          "text": "you?"
+        },
+        {
+          "id": "t365",
+          "role": "ivy",
+          "ts": "2026-05-24T20:23:50+08:00",
+          "text": "said i need to study, i'm not going. actually i'm scared of being here alone and going mad"
+        },
+        {
+          "id": "t366",
+          "role": "sol",
+          "ts": "2026-05-24T20:25:20+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t367",
+          "role": "ivy",
+          "ts": "2026-05-24T20:26:00+08:00",
+          "text": "Bean needs boarding. asked North Vet, they have a hostel. expensive but i can relax"
+        },
+        {
+          "id": "t368",
+          "role": "sol",
+          "ts": "2026-05-24T20:27:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t369",
+          "role": "ivy",
+          "ts": "2026-05-24T20:28:15+08:00",
+          "text": "but i want to take him to the beach once more first. he doesn't know where he's going"
+        },
+        {
+          "id": "t370",
+          "role": "sol",
+          "ts": "2026-05-24T20:29:25+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t371",
+          "role": "ivy",
+          "ts": "2026-05-24T20:30:50+08:00",
+          "text": "shop's open as usual at the weekend. Jude says it'll be busy. i said i can handle it"
+        },
+        {
+          "id": "t372",
+          "role": "sol",
+          "ts": "2026-05-24T20:31:35+08:00",
+          "text": "busy"
+        },
+        {
+          "id": "t373",
+          "role": "ivy",
+          "ts": "2026-05-24T20:32:35+08:00",
+          "text": "after the September exam i want to travel. no holiday though. back to daydreaming"
+        },
+        {
+          "id": "t374",
+          "role": "sol",
+          "ts": "2026-05-24T20:33:50+08:00",
+          "text": "someday"
+        },
+        {
+          "id": "t375",
+          "role": "ivy",
+          "ts": "2026-05-24T20:34:40+08:00",
+          "text": "people from the old place messaged asking where i moved. said further out"
+        },
+        {
+          "id": "t376",
+          "role": "sol",
+          "ts": "2026-05-24T20:36:10+08:00",
+          "text": "oh"
+        },
+        {
+          "id": "t377",
+          "role": "ivy",
+          "ts": "2026-05-24T20:36:50+08:00",
+          "text": "said further out but there's a lift. they laughed. i said you wouldn't understand"
+        },
+        {
+          "id": "t378",
+          "role": "sol",
+          "ts": "2026-05-24T20:38:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t379",
+          "role": "ivy",
+          "ts": "2026-05-24T20:39:05+08:00",
+          "text": "tired. sleeping. talked too much today"
+        },
+        {
+          "id": "t380",
+          "role": "sol",
+          "ts": "2026-05-24T20:40:15+08:00",
+          "text": "night"
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "date": "2026-06-14",
+      "turns": [
+        {
+          "id": "t381",
+          "role": "ivy",
+          "ts": "2026-06-14T20:25:00+08:00",
+          "text": "studied late tonight. feel more solid now. at least not completely lost"
+        },
+        {
+          "id": "t382",
+          "role": "sol",
+          "ts": "2026-06-14T20:25:45+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t383",
+          "role": "ivy",
+          "ts": "2026-06-14T20:26:45+08:00",
+          "text": "Bean's asleep on my feet. warm. don't dare move in case i wake him"
+        },
+        {
+          "id": "t384",
+          "role": "sol",
+          "ts": "2026-06-14T20:28:00+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t385",
+          "role": "ivy",
+          "ts": "2026-06-14T20:28:50+08:00",
+          "text": "September exam. i'm ready. said it out loud and my hands went sweaty"
+        },
+        {
+          "id": "t386",
+          "role": "sol",
+          "ts": "2026-06-14T20:30:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t387",
+          "role": "ivy",
+          "ts": "2026-06-14T20:31:00+08:00",
+          "text": "last shop shift at the weekend. Jude says i've improved a lot. don't know if he's being polite"
+        },
+        {
+          "id": "t388",
+          "role": "sol",
+          "ts": "2026-06-14T20:32:20+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t389",
+          "role": "ivy",
+          "ts": "2026-06-14T20:33:15+08:00",
+          "text": "Rue's making soup for when i finish studying. i might cry when i get home"
+        },
+        {
+          "id": "t390",
+          "role": "sol",
+          "ts": "2026-06-14T20:34:25+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t391",
+          "role": "ivy",
+          "ts": "2026-06-14T20:35:50+08:00",
+          "text": "i'm not scared of emergency now. Wren taught me that. even if she's strict"
+        },
+        {
+          "id": "t392",
+          "role": "sol",
+          "ts": "2026-06-14T20:36:35+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t393",
+          "role": "ivy",
+          "ts": "2026-06-14T20:37:35+08:00",
+          "text": "May and Rin are both in outpatient. i stayed in emergency. life's hard to predict"
+        },
+        {
+          "id": "t394",
+          "role": "sol",
+          "ts": "2026-06-14T20:38:50+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t395",
+          "role": "ivy",
+          "ts": "2026-06-14T20:39:40+08:00",
+          "text": "Bean's three meals, North Vet, the beach. everything's settled. feels like i sorted something out"
+        },
+        {
+          "id": "t396",
+          "role": "sol",
+          "ts": "2026-06-14T20:41:10+08:00",
+          "text": "good"
+        },
+        {
+          "id": "t397",
+          "role": "ivy",
+          "ts": "2026-06-14T20:41:50+08:00",
+          "text": "lift at the new place, twenty-five minutes on the metro. i'm used to it. doesn't bother me anymore"
+        },
+        {
+          "id": "t398",
+          "role": "sol",
+          "ts": "2026-06-14T20:43:10+08:00",
+          "text": "ok"
+        },
+        {
+          "id": "t399",
+          "role": "ivy",
+          "ts": "2026-06-14T20:44:05+08:00",
+          "text": "not talking. sleeping. that's it for today"
+        },
+        {
+          "id": "t400",
+          "role": "sol",
+          "ts": "2026-06-14T20:45:15+08:00",
+          "text": "night"
+        }
+      ]
+    }
+  ]
+}

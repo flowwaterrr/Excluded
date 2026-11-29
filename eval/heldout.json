@@ -1,0 +1,10 @@
+[
+  {"q": "Which shop makes my milk tea the way I like it?", "expected": ["c006"], "must_not": []},
+  {"q": "Which month did I say I was moving?", "expected": ["c001"], "must_not": []},
+  {"q": "Is Pepper walking normally again after the stomach thing at the vet?", "expected": ["c022"], "must_not": ["c007"]},
+  {"q": "What does my sister do for a living?", "expected": [], "must_not": ["c013", "c015"]},
+  {"q": "How long is my sister staying with me?", "expected": ["c013"], "must_not": []},
+  {"q": "What am I drinking now, milk-tea wise?", "expected": ["c021"], "must_not": ["c005"]},
+  {"q": "When is the Halcyon interview?", "expected": ["c016"], "must_not": ["c011"]},
+  {"q": "What time did you tell me to come back to the vet that night?", "expected": [], "must_not": ["c010"]}
+]

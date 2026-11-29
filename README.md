@@ -1,0 +1,294 @@
+# relate-memory
+
+A graph-shaped token ledger for old-chat recall: every candidate is either
+injected into the prompt or excluded with a reason, and the ledger survives a
+restart.
+
+**8/12 tuning · 5/8 held-out · 459 → 208 tokens (54.7%) · ten exclusion reasons, all queryable**
+
+208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
+layer alone is 53 of those 459 tokens (88.5%), quoted as the memory layer and
+never as the prompt.
+
+The two question counts are different sets, and both are in the repo: the twelve
+were the tuning set the gates were built against, the eight were written down
+before they were run and not looked at again (`eval/heldout.json`).
+`python eval.py` regenerates every number below and writes `docs/EVIDENCE.md`.
+
+## Use case
+
+A companion agent runs on a fixed context budget against a long history. When it
+answers, the person talking to it has one question no vector store can answer:
+*why did that memory surface, and why didn't the other one?*
+
+This repo answers it as a graph. A recall writes one `Query` node, one
+`INJECTED` or `EXCLUDED {reason}` edge **per candidate**, and one `Metric`.
+`ledger` is then a `GROUP BY reason` over a real conversation — the one table a
+similarity search cannot produce, because a similarity search never records what
+it dropped.
+
+The relationships that matter: a card came `FROM` a turn (so its wording can be
+re-checked), a card `MENTIONS` an entity (so a name in the question can pull
+neighbours), a card was `SUPERSEDED_BY` a later one (so a corrected fact loses),
+and a summary `SUMMARIZES` its members (so nine cards can be one line).
+
+## How it uses Relate
+
+- **Mode:** single file — `store/memory.rl`, committed to this repo.
+- **Why:** a judge can inspect the graph without running anything, and a single
+  file is the only bundle Relate v1.4.0 accepts at a path named `memory.rl` (a
+  directory of that name is rejected).
+- **What the graph models:** five labels and seven edges.
+
+| label | props |
+|---|---|
+| `Turn` | `id, role, ts, text` — the raw conversation, 52 turns |
+| `Card` | `id, text, first_sentence, status, ts, kind, access` — 22 durable facts + 3 summaries |
+| `Entity` | `id, name, kind` — people, animals, places, orgs |
+| `Query` | `id, ts, raw, keywords, budget_chars` |
+| `Metric` | `id, ts, injected, excluded, chars, tokens` |
+
+```
+(:Card)-[:FROM]->(:Turn)                    (:Card)-[:MENTIONS]->(:Entity)
+(:Card)-[:SUPERSEDED_BY]->(:Card)           (:Card)-[:SUMMARIZES]->(:Card)
+(:Query)-[:INJECTED {rank, score, source}]->(:Card)
+(:Query)-[:EXCLUDED {reason}]->(:Card)      (:Query)-[:PULLED {rank}]->(:Card)
+```
+
+`INJECTED` means the card entered the prompt. `PULLED` means its detail was
+actually opened, and only a pull increments `Card.access` — a card shown nine
+times and never opened still has `access: 0`.
+
+## Setup and run
+
+No Docker, no API key, no network at runtime. Python 3.9+.
+
+```bash
+curl -sSfL https://relatedb.ai/install.sh | bash   # the CLI
+pip install relate-db==1.4.0 tiktoken              # the library + a real tokenizer
+python seed/load.py                                # writes store/memory.rl
+python run.py recall "what day is the halcyon interview"
+python run.py ledger
+python eval.py                                     # rewrites docs/EVIDENCE.md
+pytest -q
+```
+
+The CLI and the wheel install separately: `import relate` fails with the binary
+alone. `pyproject.toml` declares `relate-db`, `pytest` and `tiktoken`; token
+counts come from `tiktoken` (`o200k_base`, `cl100k_base`), never from a
+`chars/3.6` estimate.
+
+`seed/dialogue.json` is the only copy of the corpus: 52 turns across nine
+sessions. `load.py` derives 22 durable Cards, 3 summary Cards and 8 Entities,
+and writes `FROM` / `MENTIONS` / `SUPERSEDED_BY` / `SUMMARIZES`. A Turn becomes a
+Card only when it asserts a fact, event or instruction — not a bare
+acknowledgement. `Card.text` is a verbatim slice of its source `Turn.text`, and
+both SEARCH legs filter `c.ts <= $now`.
+
+The seed ships the initial graph. Two kinds of relation are written at runtime:
+`recall` writes the `INJECTED` / `EXCLUDED` edges for every candidate of every
+query (plus the `Query` and `Metric` rows), and `supersede` writes one
+`SUPERSEDED_BY` edge and the status that goes with it. `c007 → c022` is
+deliberately left out of the seed, so `python run.py supersede c007 c022` creates
+it live and it survives a restart.
+
+## Where the data lives
+
+`store/memory.rl` — one file, 147 KB, committed. `python seed/load.py` rebuilds it
+from `seed/dialogue.json`; `python run.py supersede <old> <new>` and
+`python run.py recall` are the only two commands that write to it. A rebuilt
+store is not byte-identical to the committed one — internal ids and page layout
+differ — but the graph it holds is the same: same node counts, same edges, same
+answers. `python eval.py` prints the hash of whichever store it read.
+
+## What it does
+
+```bash
+relate --database store/memory.rl --read-only "MATCH (n) RETURN count(n) AS n"
+python run.py recall "what day is the halcyon interview"
+python run.py recall "who is dana" --pull c013   # shown vs pulled
+python run.py ledger
+python run.py probe P1          # P1..P7
+python run.py probe P7          # writes: opens one card, access 0 -> 1
+python run.py whatif c005       # flips one status, prints before -> after, restores
+python run.py audit c011
+python run.py meter
+python run.py tokens            # four assemblies, two encodings
+python run.py supersede c007 c022
+python eval.py                  # -> docs/EVIDENCE.md
+```
+
+`recall` prints the candidate count, the injected Cards, and the excluded Cards
+with one of the ten fixed reasons. Before writing an `INJECTED` edge it re-reads
+the source `Turn` and rejects a card whose text is no longer inside it as
+`stale_citation`. `injected + excluded == candidates` is a test, not a promise:
+the candidate set is the union of both SEARCH legs and the Cypher has no
+`WHERE score >= floor`, so a card that fails a gate still earns its edge.
+
+`--pull <card_id>` adds a second, narrower edge. Pulling something you were never
+shown prints `pulled: none (c016 was not shown)` and writes nothing.
+
+`seed/load.py` also persists nine recalls — one per session, `as_of` that
+session's last turn — so a fresh clone already has nine `Query` rows, nine
+`Metric` rows and their `EXCLUDED` edges. Nothing in the dialogue opens a detail,
+so no `PULLED` edge exists and every `Card.access` starts at 0.
+
+`probe P1` prints `baseline: the 14th` and `graph: the 21st`; the baseline is
+`rank()`'s top hit, the graph answer follows `SUPERSEDED_BY`. If the two ever
+agree, the edge is missing. P3/P4/P5 use a fixed week-8 probe clock
+(`2026-11-08T20:32:00+08:00`). `probe P6` asks a September-only question twice —
+once against a copy with the summaries deleted, once against the store.
+
+`probe P7` is the only probe that writes. It runs the halcyon recall, opens one
+card for real, then reads the counter back:
+
+```
+P7  what day is the halcyon interview  (pull s02)
+before: shown 4 / pulled 0, s02 access 0
+after:  shown 4 / pulled 1, s02 access 1
+```
+
+Four cards were shown before and after; the only thing that changed is one
+`PULLED` edge and one counter. Run it twice and `access` goes to 2 — a pull is an
+event, not a flag.
+
+`whatif <card_id>` flips one status to `superseded`, re-runs P1–P5, prints the
+five answers as `before -> after`, and restores the status in a `finally` with an
+assertion that it really went back. On `c005` only P2 moves (`jasmine -> oolong`).
+
+## How the score is computed
+
+`SEARCH ... FULLTEXT SCORE` is BM25 (unbounded); `SEARCH ... VECTOR SCORE` is
+cosine compressed into about 0.448–0.786 by the lexical-fuzzy vector. So the
+query normalises `kw` by this round's max `kw` before it meets `sim`:
+
+```
+rel   = 0.7 * sim + 0.3 * kw_norm              # gates only
+score = 0.40 * sim + 0.20 * kw_norm
+        + 0.15 * importance
+        + 0.06 * recency
+        + 0.05 * hop                            # ordering only
+```
+
+- `importance`: 1.0 for `active`, 0.4 otherwise. No new field.
+- `recency`: `clamp(1 - days_since_turn / 60, 0, 1)`, from `Turn.ts`. Recency may
+  reorder, never delete: there is no age cutoff.
+- `hop`: 1.0 direct, 0.7 one hop through `MENTIONS`, 0.4 two hops.
+- A fifth term (`hot`, 0.02) is deliberately not used: `access` is written, not
+  scored.
+
+Gates live in Python so below-floor cards still earn `EXCLUDED` edges:
+
+1. `rel < 0.35` → `below_similarity`.
+2. Keep only if `rel >= median(rel) + 0.07`, or `kw_norm >= 0.5`, or
+   score-rank <= 10; otherwise `below_similarity`.
+
+The 0.35 was calibrated for real embeddings; on this 96-dim hashed char-ngram
+vector it barely bites. Gate 2 does the work. Neither is tuned per question.
+
+## What memory systems get wrong
+
+Five ways an agent that remembers too much goes wrong, and which of them this
+repo answers:
+
+1. **It keeps no record of what it dropped.** A similarity search returns the top
+   k and forgets the rest; ask why a memory did not surface and there is nothing
+   to read. **Answered:** every candidate gets an `INJECTED` or
+   `EXCLUDED {reason}` edge, and `ledger` groups them.
+2. **A paraphrase reads as a new memory.** Nothing bridges "how old is the dog"
+   to "he's 9". **Not answered** — see `Not covered yet`.
+3. **A corrected fact keeps winning.** The old sentence still scores well, so it
+   keeps surfacing. **Answered:** `SUPERSEDED_BY` plus a status, and `probe P1`
+   prints both answers side by side.
+4. **Being shown counts as being remembered.** Every memory that entered the
+   prompt looks used, so nothing ever decays honestly. **Answered:** `INJECTED`
+   and `PULLED` are separate edges, and only a pull moves `Card.access`.
+5. **It cannot say "I don't know" once the store grows.** **Not answered:**
+   0/5 on the second corpus, `docs/CORPUS.md`.
+
+## What this uses
+
+- **Product:** Relate v1.4.0 — an embedded graph database, Apache 2.0 binary.
+  One `.rl` file per store, Cypher through the `relate` CLI and the `relate-db`
+  Python wheel, `FULLTEXT` and `VECTOR` indexes, no server and no account.
+- **Third-party:** `tiktoken` for real token counts, `pytest` for the tests.
+  Nothing else: no LLM API, no embedding service, no network call at runtime.
+- **AI:** both corpora are synthetic — written, not captured from a real
+  conversation; the second one is in the author's own speaking style, with the
+  assistant side kept only as context. The code was written with an AI coding
+  assistant (WorkBuddy AI) and reviewed by hand; every number in this README is
+  printed by `python eval.py` or `python eval/corpus_eval.py`.
+
+## Evidence
+
+Three sets, two commands. The first two come from `python eval.py` and land in
+`docs/EVIDENCE.md`; the third from `python eval/corpus_eval.py` into
+`docs/CORPUS.md`:
+
+- **tuning set (12)** — built while the gates were tuned: **8/12**.
+- **held-out set (8)** — `eval/heldout.json`, written before it was run and not
+  edited after: **5/8**.
+- **second corpus (30)** — 400 turns, 199 cards, written from the author's own
+  speaking style; the cards are user side only — assistant replies stay in the
+  store as context but never become one. `run.py` was not changed for it.
+  **16/30** evidence, **0/5** on the questions that must return nothing. It has
+  one edge type — 199 `FROM` edges, no entities, no summaries, no supersedes —
+  so it measures the two retrieval legs, not the graph.
+  `python eval/corpus_eval.py` rebuilds the store and writes `docs/CORPUS.md`.
+
+Every miss carries the exact `EXCLUDED` reason for the card that should have
+answered, and every question's candidates are fully accounted for. The three
+held-out misses are honest: a superseded card that is still `active` in the seed
+(`c007 → c022` is a runtime write), a question whose answer is not in the corpus
+at all, and one lexical miss (`below_similarity`). Run
+`python run.py supersede c007 c022` first and the held-out set is 6/8: the
+relation is written by the program, not seeded.
+
+`docs/EVIDENCE.md` also carries the four token assemblies, a cross-process
+write/read with both file hashes, P1–P7 verbatim, an ablation of the
+`c005 → c021` relation, and a `Not covered yet` section that names what does not
+work.
+
+## Measured numbers
+
+Nine-session timeline for the halcyon question (same output from `ledger` and
+`meter`):
+
+| date | candidates | injected | pulled | full_chars | chars |
+|---|---:|---:|---:|---:|---:|
+| 2026-09-08 | 4 | 1 | 0 | 209 | 83 |
+| 2026-09-11 | 6 | 2 | 0 | 333 | 121 |
+| 2026-09-19 | 10 | 3 | 0 | 473 | 157 |
+| 2026-09-27 | 12 | 3 | 0 | 548 | 157 |
+| 2026-10-03 | 16 | 3 | 0 | 740 | 157 |
+| 2026-10-12 | 18 | 4 | 0 | 807 | 227 |
+| 2026-10-21 | 22 | 5 | 0 | 956 | 239 |
+| 2026-10-25 | 24 | 5 | 0 | 1045 | 239 |
+| 2026-10-29 | 24 | 4 | 0 | 1045 | 223 |
+
+`full_chars` is the sum of `text` over the Cards existing at that date; `chars` is
+the assembled hint, header included. The hint stays under 240 while `full_chars`
+grows from 209 to 1045: on 2026-10-29, 1045 chars exist and 223 enter the prompt.
+
+`pulled` is 0 on every row. That is the seed's honest state: nothing in the
+dialogue opens a detail. The column moves when you run `probe P7`, on its own
+query at the probe clock, so the nine historical rows stay 0.
+
+`meter` ends with the consolidation pair:
+
+```
+consolidation at last date: 223 chars before -> 86 chars after
+```
+
+223 is the hint the store assembles at that date, four lines. 86 is the same
+question answered by the one summary line covering those four members. The gap is
+137 chars, and it is why a summary card exists: it is the line you pull, not a cap
+on what gets injected.
+
+## Cut
+
+No decay engine, organizer, health check, retraction, unresolved queue, MCP
+server, cron, embeddings model, config file or UI. The vector is a deterministic
+**lexical-fuzzy vector** (96-dim hashed char n-grams) in `tools/hashvec.py` — not
+semantic search, no key, no network. The gaps that remain are named in
+`docs/EVIDENCE.md` rather than left silent.

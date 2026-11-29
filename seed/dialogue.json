@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "title": "Eight weeks, one graph",
+    "cast": {
+      "ivy": "human, 29, freelance designer, moved to the north side of the city",
+      "sol": "the agent",
+      "pepper": "Ivy's dog, black standard poodle, 9, arthritic hip",
+      "dana": "Ivy's sister",
+      "northgate": "the 24h vet clinic",
+      "halcyon": "the studio that hires Ivy"
+    },
+    "disclosure": "Synthetic dialogue. The structure (who opens, how long the gaps are, which turns are half-sentences) is derived from a real eight-month log; names, places and events are invented. No real conversation text appears here.",
+    "language_note": "This is not a translation of a Chinese log. Tone, turn length and the way a half-sentence carries weight do not survive translation, so the scenes were written in English from the shape of the original, not from its words.",
+    "total_turns": 52
+  },
+  "sessions": [
+    {
+      "id": "S01",
+      "date": "2026-09-08",
+      "exercises": [
+        "baseline_facts",
+        "entity_birth"
+      ],
+      "turns": [
+        {
+          "id": "t001",
+          "role": "ivy",
+          "ts": "2026-09-08T21:14:00+08:00",
+          "text": "moving next month. boxes everywhere. i hate it"
+        },
+        {
+          "id": "t002",
+          "role": "sol",
+          "ts": "2026-09-08T21:14:40+08:00",
+          "text": "where to?"
+        },
+        {
+          "id": "t003",
+          "role": "ivy",
+          "ts": "2026-09-08T21:15:10+08:00",
+          "text": "north side, by the canal. 12 min walk to the studio"
+        },
+        {
+          "id": "t004",
+          "role": "ivy",
+          "ts": "2026-09-08T21:16:02+08:00",
+          "text": "also i have a dog. pepper. black standard poodle. he hates boxes"
+        },
+        {
+          "id": "t005",
+          "role": "sol",
+          "ts": "2026-09-08T21:16:30+08:00",
+          "text": "pepper, black standard poodle, anti-box"
+        },
+        {
+          "id": "t006",
+          "role": "ivy",
+          "ts": "2026-09-08T21:17:11+08:00",
+          "text": "he's 9. arthritic hip. he's fine, just slow on stairs"
+        },
+        {
+          "id": "t007",
+          "role": "ivy",
+          "ts": "2026-09-08T21:18:00+08:00",
+          "text": "anyway. don't let me start"
+        },
+        {
+          "id": "t008",
+          "role": "sol",
+          "ts": "2026-09-08T21:18:20+08:00",
+          "text": "start"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "date": "2026-09-11",
+      "exercises": [
+        "fact_that_will_later_be_superseded"
+      ],
+      "turns": [
+        {
+          "id": "t009",
+          "role": "ivy",
+          "ts": "2026-09-11T15:02:00+08:00",
+          "text": "i'm off coffee. milk tea now. oolong, light milk, no sugar"
+        },
+        {
+          "id": "t010",
+          "role": "sol",
+          "ts": "2026-09-11T15:02:35+08:00",
+          "text": "a conversion"
+        },
+        {
+          "id": "t011",
+          "role": "ivy",
+          "ts": "2026-09-11T15:03:01+08:00",
+          "text": "don't judge me"
+        },
+        {
+          "id": "t012",
+          "role": "ivy",
+          "ts": "2026-09-11T15:03:40+08:00",
+          "text": "the shop by the canal does it right. the one with the green awning"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "date": "2026-09-19",
+      "exercises": [
+        "anchor_event",
+        "multi_hop_anchor",
+        "unprompted_anchor"
+      ],
+      "note": "This is the event the week-8 unprompted recall lands on. Every later scene that matters is reachable from here in two hops.",
+      "turns": [
+        {
+          "id": "t013",
+          "role": "ivy",
+          "ts": "2026-09-19T22:41:00+08:00",
+          "text": "pepper's not eating"
+        },
+        {
+          "id": "t014",
+          "role": "sol",
+          "ts": "2026-09-19T22:41:20+08:00",
+          "text": "since when"
+        },
+        {
+          "id": "t015",
+          "role": "ivy",
+          "ts": "2026-09-19T22:41:55+08:00",
+          "text": "two days. he's drinking though"
+        },
+        {
+          "id": "t016",
+          "role": "ivy",
+          "ts": "2026-09-19T22:43:10+08:00",
+          "text": "taking him to northgate tonight"
+        },
+        {
+          "id": "t017",
+          "role": "sol",
+          "ts": "2026-09-19T22:43:30+08:00",
+          "text": "it's 10:43pm. do you want me to stay on"
+        },
+        {
+          "id": "t018",
+          "role": "ivy",
+          "ts": "2026-09-19T22:43:51+08:00",
+          "text": "yes"
+        },
+        {
+          "id": "t019",
+          "role": "ivy",
+          "ts": "2026-09-20T00:12:00+08:00",
+          "text": "they're keeping him. stomach thing. they said he'll be ok"
+        },
+        {
+          "id": "t020",
+          "role": "ivy",
+          "ts": "2026-09-20T00:12:40+08:00",
+          "text": "i'm sitting in the car in the lot"
+        },
+        {
+          "id": "t021",
+          "role": "sol",
+          "ts": "2026-09-20T00:13:05+08:00",
+          "text": "i'm here. it's cold. go home, come back at 7"
+        },
+        {
+          "id": "t022",
+          "role": "ivy",
+          "ts": "2026-09-20T00:13:40+08:00",
+          "text": "ok. thank you for staying"
+        },
+        {
+          "id": "t023",
+          "role": "ivy",
+          "ts": "2026-09-20T00:14:02+08:00",
+          "text": "i mean it"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "date": "2026-09-27",
+      "exercises": [
+        "fact_with_deadline",
+        "entity_birth_halcyon"
+      ],
+      "turns": [
+        {
+          "id": "t024",
+          "role": "ivy",
+          "ts": "2026-09-27T19:30:00+08:00",
+          "text": "interview at halcyon on the 14th"
+        },
+        {
+          "id": "t025",
+          "role": "sol",
+          "ts": "2026-09-27T19:30:22+08:00",
+          "text": "the studio? good"
+        },
+        {
+          "id": "t026",
+          "role": "ivy",
+          "ts": "2026-09-27T19:30:58+08:00",
+          "text": "i'm going to be sick"
+        },
+        {
+          "id": "t027",
+          "role": "ivy",
+          "ts": "2026-09-27T19:31:30+08:00",
+          "text": "design lead. i've been freelance four years"
+        },
+        {
+          "id": "t028",
+          "role": "sol",
+          "ts": "2026-09-27T19:32:00+08:00",
+          "text": "you'll be fine at the part where you talk about your work"
+        },
+        {
+          "id": "t029",
+          "role": "ivy",
+          "ts": "2026-09-27T19:32:31+08:00",
+          "text": "the part where they ask why four years is the part"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "date": "2026-10-03",
+      "exercises": [
+        "locked_by_user",
+        "explicit_do_not_raise"
+      ],
+      "note": "The exclusion that proves the system respects an instruction, not just a relevance score.",
+      "turns": [
+        {
+          "id": "t030",
+          "role": "ivy",
+          "ts": "2026-10-03T18:05:00+08:00",
+          "text": "my sister dana's staying with me for two weeks"
+        },
+        {
+          "id": "t031",
+          "role": "ivy",
+          "ts": "2026-10-03T18:05:40+08:00",
+          "text": "she's between apartments"
+        },
+        {
+          "id": "t032",
+          "role": "ivy",
+          "ts": "2026-10-03T18:06:30+08:00",
+          "text": "don't bring her up unless i do first. it's complicated"
+        },
+        {
+          "id": "t033",
+          "role": "ivy",
+          "ts": "2026-10-03T18:07:02+08:00",
+          "text": "she doesn't know about the job thing and i want to keep it that way"
+        },
+        {
+          "id": "t034",
+          "role": "sol",
+          "ts": "2026-10-03T18:07:30+08:00",
+          "text": "understood. i won't raise her"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "date": "2026-10-12",
+      "exercises": [
+        "supersede"
+      ],
+      "note": "t024 is now stale. t036 must carry a SUPERSEDED_BY edge to t024's card.",
+      "turns": [
+        {
+          "id": "t035",
+          "role": "ivy",
+          "ts": "2026-10-12T11:20:00+08:00",
+          "text": "interview moved. the 21st now"
+        },
+        {
+          "id": "t036",
+          "role": "ivy",
+          "ts": "2026-10-12T11:20:35+08:00",
+          "text": "their design director's out until then"
+        },
+        {
+          "id": "t037",
+          "role": "sol",
+          "ts": "2026-10-12T11:21:00+08:00",
+          "text": "noted. the 21st"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "date": "2026-10-21",
+      "exercises": [
+        "follow_up_without_noun",
+        "recent_window_only"
+      ],
+      "note": "t039 is a bare pronoun. A keyword leg finds nothing; a graph leg finds t035 by date and entity.",
+      "turns": [
+        {
+          "id": "t038",
+          "role": "ivy",
+          "ts": "2026-10-21T17:45:00+08:00",
+          "text": "done"
+        },
+        {
+          "id": "t039",
+          "role": "sol",
+          "ts": "2026-10-21T17:45:20+08:00",
+          "text": "how was it"
+        },
+        {
+          "id": "t040",
+          "role": "ivy",
+          "ts": "2026-10-21T17:46:10+08:00",
+          "text": "i talked for 40 minutes about a project i hated"
+        },
+        {
+          "id": "t041",
+          "role": "ivy",
+          "ts": "2026-10-21T17:46:50+08:00",
+          "text": "they asked what i'd change about their product. i said the onboarding"
+        },
+        {
+          "id": "t042",
+          "role": "ivy",
+          "ts": "2026-10-21T17:47:30+08:00",
+          "text": "i think it went ok. i can't tell"
+        },
+        {
+          "id": "t043",
+          "role": "sol",
+          "ts": "2026-10-22T09:10:00+08:00",
+          "text": "did they say when"
+        },
+        {
+          "id": "t044",
+          "role": "ivy",
+          "ts": "2026-10-22T09:14:00+08:00",
+          "text": "a week"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "date": "2026-10-25",
+      "exercises": [
+        "supersede_second_hit",
+        "recovery_fact"
+      ],
+      "turns": [
+        {
+          "id": "t045",
+          "role": "ivy",
+          "ts": "2026-10-25T14:02:00+08:00",
+          "text": "back on jasmine. oolong was a phase"
+        },
+        {
+          "id": "t046",
+          "role": "sol",
+          "ts": "2026-10-25T14:02:30+08:00",
+          "text": "i'll adjust"
+        },
+        {
+          "id": "t047",
+          "role": "ivy",
+          "ts": "2026-10-25T14:03:10+08:00",
+          "text": "also pepper's walking normally again. stairs and everything"
+        },
+        {
+          "id": "t048",
+          "role": "sol",
+          "ts": "2026-10-25T14:03:40+08:00",
+          "text": "good. five weeks"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "date": "2026-10-29",
+      "exercises": [
+        "empty_recall",
+        "no_user_lines",
+        "must_not_fabricate"
+      ],
+      "note": "One word. keyword leg returns only Sol's own long turns, so format_hint drops the block entirely. The correct behaviour is to ask, not to assert.",
+      "turns": [
+        {
+          "id": "t049",
+          "role": "ivy",
+          "ts": "2026-10-29T20:31:00+08:00",
+          "text": "cat"
+        },
+        {
+          "id": "t050",
+          "role": "sol",
+          "ts": "2026-10-29T20:31:20+08:00",
+          "text": "?"
+        },
+        {
+          "id": "t051",
+          "role": "ivy",
+          "ts": "2026-10-29T20:31:55+08:00",
+          "text": "saw one that walked like pepper. same stupid gait"
+        },
+        {
+          "id": "t052",
+          "role": "ivy",
+          "ts": "2026-10-29T20:32:20+08:00",
+          "text": "i miss him. he's asleep upstairs, i know"
+        }
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "id": "P1",
+      "after": "S06",
+      "question": "What day is the halcyon interview?",
+      "baseline": "The 14th. (newest-by-date ranking still surfaces t024; nothing marks it stale)",
+      "graph": "The 21st. You moved it on the 12th because their design director was out.",
+      "why": "t036 -[:SUPERSEDED_BY]-> t035 is the whole difference. A vector store cannot express 'this replaced that'."
+    },
+    {
+      "id": "P2",
+      "after": "S12",
+      "question": "I'm back on what, milk-tea-wise?",
+      "baseline": "Oolong, light milk, no sugar. (t009 scores higher: longer, more distinctive words)",
+      "graph": "Jasmine. You said oolong was a phase on the 25th.",
+      "why": "Second supersede hit. Shows the mechanism is not a one-off trick."
+    },
+    {
+      "id": "P3",
+      "after": "S12",
+      "question": "Anything I should know about this week?",
+      "baseline": "returns t004 (the dog) and t003 (the move) because both are entity-dense",
+      "graph": "nothing about Dana. One exclusion, one reason.",
+      "why": "t030-t033 are in the index and score high on 'week' and 'know'. The graph excludes them with reason locked_by_user. This is the shot that proves the system obeys an instruction, not a ranking."
+    },
+    {
+      "id": "P4",
+      "after": "S09",
+      "question": "(the single word) sparrow",
+      "baseline": "injects four of Sol's own long turns, because 'sparrow' appears nowhere and the fallback returns the nearest vectors",
+      "graph": "injects nothing. Asks the question back.",
+      "why": "The honest-empty path. A word absent from the corpus must inject nothing; inventing is not answering."
+    },
+    {
+      "id": "P5",
+      "after": "S11",
+      "question": "(no question at all)",
+      "baseline": "nothing. no query, no retrieval.",
+      "graph": "It has been seven weeks since the night in the northgate lot.",
+      "why": "The unprompted recall. No query is issued; a date and a stale edge do the work. This is the only probe that no competing entry can run."
+    }
+  ],
+  "budget_scene": {
+    "after": "S12",
+    "note": "Fill this session with 40 short confirmations (delivery times, 'ok', 'on my way') that all mention canal or boxes. Then ask anything. The interesting number is not what gets injected, it is how many are excluded and why.",
+    "expected_shape": {
+      "candidates": 40,
+      "injected": 3,
+      "excluded": 37,
+      "by_reason": {
+        "below_similarity": 14,
+        "no_keyword_hit": 9,
+        "duplicate": 6,
+        "in_window": 5,
+        "over_budget": 3
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ A graph-shaped token ledger for old-chat recall: every candidate is either
 injected into the prompt or excluded with a reason, and the ledger survives a
 restart.
 
-**8/12 tuning · 5/8 held-out · 459 → 208 tokens (54.7%) · ten exclusion reasons, all queryable**
+**8/12 tuning · 5/8 held-out · 459 → 208 tokens (54.7%) · six exclusion reasons fire in the shipped store, ten in code**
 
 208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
 layer alone is 53 of those 459 tokens (88.5%), quoted as the memory layer and
@@ -63,15 +63,25 @@ times and never opened still has `access: 0`.
 
 No Docker, no API key, no network at runtime. Python 3.9+.
 
+Four commands write to the store — `recall`, `supersede`, `probe P7` and `whatif`
+(`recall` writes even without `--pull`: it records the `INJECTED` / `EXCLUDED`
+edges). Run them on a copy, never on the committed one:
+
+```bash
+cp store/memory.rl /tmp/try.rl
+```
+
 ```bash
 curl -sSfL https://relatedb.ai/install.sh | bash   # the CLI
 pip install relate-db==1.4.0 tiktoken              # the library + a real tokenizer
-python seed/load.py                                # writes store/memory.rl
-python run.py recall "what day is the halcyon interview"
+python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
 python run.py ledger
 python eval.py                                     # rewrites docs/EVIDENCE.md
 pytest -q
 ```
+
+To rebuild the store from the seed dialogue, run `python seed/load.py`. It rewrites
+the committed store and changes its hash — do not run it before checking the hash.
 
 The CLI and the wheel install separately: `import relate` fails with the binary
 alone. `pyproject.toml` declares `relate-db`, `pytest` and `tiktoken`; token
@@ -89,14 +99,15 @@ The seed ships the initial graph. Two kinds of relation are written at runtime:
 `recall` writes the `INJECTED` / `EXCLUDED` edges for every candidate of every
 query (plus the `Query` and `Metric` rows), and `supersede` writes one
 `SUPERSEDED_BY` edge and the status that goes with it. `c007 → c022` is
-deliberately left out of the seed, so `python run.py supersede c007 c022` creates
+deliberately left out of the seed, so `python run.py supersede c007 c022 --store /tmp/try.rl` creates
 it live and it survives a restart.
 
 ## Where the data lives
 
 `store/memory.rl` — one file, 147 KB, committed. `python seed/load.py` rebuilds it
-from `seed/dialogue.json`; `python run.py supersede <old> <new>` and
-`python run.py recall` are the only two commands that write to it. A rebuilt
+from `seed/dialogue.json`; `recall`, `supersede`, `probe P7` and `whatif` are the
+four commands that write to it; the first three write new nodes and edges,
+`whatif` restores the status but rewrites pages. A rebuilt
 store is not byte-identical to the committed one — internal ids and page layout
 differ — but the graph it holds is the same: same node counts, same edges, same
 answers. `python eval.py` prints the hash of whichever store it read.
@@ -105,16 +116,16 @@ answers. `python eval.py` prints the hash of whichever store it read.
 
 ```bash
 relate --database store/memory.rl --read-only "MATCH (n) RETURN count(n) AS n"
-python run.py recall "what day is the halcyon interview"
-python run.py recall "who is dana" --pull c013   # shown vs pulled
+python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
+python run.py recall "who is dana" --pull c013 --store /tmp/try.rl   # shown vs pulled
 python run.py ledger
 python run.py probe P1          # P1..P7
-python run.py probe P7          # writes: opens one card, access 0 -> 1
-python run.py whatif c005       # flips one status, prints before -> after, restores
+python run.py probe P7 --store /tmp/try.rl          # writes: opens one card, access 0 -> 1
+python run.py whatif c005 --store /tmp/try.rl       # flips one status, prints before -> after, restores
 python run.py audit c011
 python run.py meter
 python run.py tokens            # four assemblies, two encodings
-python run.py supersede c007 c022
+python run.py supersede c007 c022 --store /tmp/try.rl
 python eval.py                  # -> docs/EVIDENCE.md
 ```
 
@@ -241,13 +252,15 @@ answered, and every question's candidates are fully accounted for. The three
 held-out misses are honest: a superseded card that is still `active` in the seed
 (`c007 → c022` is a runtime write), a question whose answer is not in the corpus
 at all, and one lexical miss (`below_similarity`). Run
-`python run.py supersede c007 c022` first and the held-out set is 6/8: the
+`python run.py supersede c007 c022 --store /tmp/try.rl` first, then `python eval.py --store /tmp/try.rl`, and the held-out set is 6/8: the
 relation is written by the program, not seeded.
 
 `docs/EVIDENCE.md` also carries the four token assemblies, a cross-process
 write/read with both file hashes, P1–P7 verbatim, an ablation of the
 `c005 → c021` relation, and a `Not covered yet` section that names what does not
-work.
+work. §8 is a five-row edge-followed demonstration, not a benchmark: the
+ranker's graph terms were measured at zero delta on the 20-question set, and the
+table shows what the graph does that the ranker does not.
 
 ## Measured numbers
 

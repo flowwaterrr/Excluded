@@ -735,27 +735,34 @@ def main():
     probe_cmd.add_argument("probe_id")
     whatif_cmd = sub.add_parser("whatif")
     whatif_cmd.add_argument("card_id")
+    for cmd in sub.choices.values():
+        cmd.add_argument("--store", help=f"store path (default: {STORE})")
     args = parser.parse_args()
+    db = Path(args.store) if args.store is not None else STORE
+    if args.command != "seed" and not (db.is_file() and db.stat().st_size > 0):
+        raise SystemExit(f"no store at {db} — copy one first: cp store/memory.rl {db}")
 
     if args.command == "seed":
+        if args.store is not None:  # seed/load.py owns its fixed output path
+            raise SystemExit("seed writes store/memory.rl only; --store is not supported")
         runpy.run_path(str(ROOT / "seed" / "load.py"), run_name="__main__")
     elif args.command == "recall":
-        print_recall(recall(STORE, " ".join(args.question), as_of=args.as_of,
+        print_recall(recall(db, " ".join(args.question), as_of=args.as_of,
                             pull=args.pull))
     elif args.command == "ledger":
-        ledger()
+        ledger(db)
     elif args.command == "audit":
-        audit(args.card_id)
+        audit(args.card_id, db)
     elif args.command == "meter":
-        meter()
+        meter(db)
     elif args.command == "tokens":
-        tokens()
+        tokens(db)
     elif args.command == "supersede":
-        supersede(args.old, args.new)
+        supersede(args.old, args.new, db)
     elif args.command == "probe":
-        probe(args.probe_id)
+        probe(args.probe_id, db)
     elif args.command == "whatif":
-        whatif(args.card_id)
+        whatif(args.card_id, db)
 
 
 if __name__ == "__main__":

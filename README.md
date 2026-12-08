@@ -167,6 +167,17 @@ event, not a flag.
 five answers as `before -> after`, and restores the status in a `finally` with an
 assertion that it really went back. On `c005` only P2 moves (`jasmine -> oolong`).
 
+## Look at it
+
+```bash
+python serve.py          # then open http://127.0.0.1:8000/
+```
+
+One question, and the page shows what went into the prompt and what was
+dropped, grouped by the reason recorded on the `EXCLUDED` edge. It is the
+same `recall()` the CLI runs — the page is a window on the ledger, not a
+second implementation.
+
 ## How the score is computed
 
 `SEARCH ... FULLTEXT SCORE` is BM25 (unbounded); `SEARCH ... VECTOR SCORE` is

@@ -329,6 +329,50 @@ def print_recall(result: dict):
     assert len(result["injected"]) + len(result["excluded"]) == len(result["candidates"])
 
 
+def ask_payload(db_path: Path, result: dict, *, as_of=None,
+                recorded: bool = False) -> dict:
+    """The one shape the page reads. Nothing else is added to it."""
+    dialogue = json.loads(DIALOGUE.read_text())
+    turns = sorted((t for s in dialogue["sessions"] for t in s["turns"]),
+                   key=lambda t: t["ts"])
+    all_text = "\n".join(t["text"] for t in turns)
+    try:                       # never put an absolute path on the page
+        store = db_path.resolve().relative_to(ROOT)
+    except ValueError:
+        store = db_path.resolve()
+    by_reason: dict[str, int] = {}
+    for item in result["excluded"]:
+        by_reason[item["reason"]] = by_reason.get(item["reason"], 0) + 1
+    keep = ("id", "text", "first_sentence", "status", "score", "sim", "kw_norm")
+    return {
+        "question": result["question"],
+        "as_of": as_of,
+        "store": str(store),
+        "recorded": recorded,
+        "counts": {
+            "candidates": len(result["candidates"]),
+            "injected": len(result["injected"]),
+            "excluded": len(result["excluded"]),
+        },
+        "injected": [{k: item[k] for k in keep} for item in result["injected"]],
+        "excluded": [{**{k: item[k] for k in keep}, "reason": item["reason"]}
+                     for item in result["excluded"]],
+        "by_reason": dict(sorted(by_reason.items(), key=lambda kv: -kv[1])),
+        "hint": {"chars": len(result["hint"]),
+                 "tokens": count_tokens(result["hint"], ENCODINGS[0])},
+        "all_turns": {"chars": len(all_text),
+                      "tokens": count_tokens(all_text, ENCODINGS[0])},
+    }
+
+
+def print_ask(result: dict) -> None:
+    print(f"injected {len(result['injected'])} · excluded {len(result['excluded'])}")
+    for item in result["injected"]:
+        print(f"  + {item['id']:<5} {item['text']}")
+    for item in result["excluded"]:
+        print(f"  - {item['id']:<5} {item['reason']:<18} {item['text']}")
+
+
 @contextmanager
 def unconsolidated_copy(db_path: Path = STORE):
     """Temp store with summaries removed and their members active again."""
@@ -723,6 +767,12 @@ def main():
     recall_cmd.add_argument("--as-of")
     recall_cmd.add_argument("--pull", metavar="CARD_ID",
                             help="the card whose detail was actually opened")
+    ask_cmd = sub.add_parser("ask")
+    ask_cmd.add_argument("question", nargs="+")
+    ask_cmd.add_argument("--as-of")
+    ask_cmd.add_argument("--record", action="store_true",
+                         help="also write the INJECTED / EXCLUDED edges")
+    ask_cmd.add_argument("--json", action="store_true")
     sub.add_parser("ledger")
     audit_cmd = sub.add_parser("audit")
     audit_cmd.add_argument("card_id")
@@ -749,6 +799,14 @@ def main():
     elif args.command == "recall":
         print_recall(recall(db, " ".join(args.question), as_of=args.as_of,
                             pull=args.pull))
+    elif args.command == "ask":
+        result = recall(db, " ".join(args.question),
+                        as_of=args.as_of, write=args.record)
+        if args.json:
+            print(json.dumps(ask_payload(db, result, as_of=args.as_of,
+                                         recorded=args.record), ensure_ascii=False))
+        else:
+            print_ask(result)
     elif args.command == "ledger":
         ledger(db)
     elif args.command == "audit":

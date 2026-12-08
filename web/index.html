@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>relate-memory · ledger</title>
+<style>
+:root{
+  --cream:#FAF8F5; --white:#FFF; --blush:#F2E8E4; --rose:#C9897A;
+  --rose-deep:#A86556; --muted:#9B8F8A; --dark:#2C2320; --border:#E8DDD9;
+  --shadow:rgba(44,35,32,.06); --accent:#A8442F; --danger:#FF3B30;
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",sans-serif;
+  --font-mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cream:#101012; --white:#1C1C1E; --blush:#2C2C2E; --rose:#E0997F;
+    --rose-deep:#F0AC94; --muted:#8E8E93; --dark:#F2F2F7; --border:#3A3A3E;
+    --shadow:rgba(0,0,0,.5); --accent:#E0997F; --danger:#FF453A;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;padding:28px;background:var(--cream);color:var(--dark);font-family:var(--font-sans)}
+header{max-width:1080px;margin:0 auto 18px}
+h1{font-size:20px;font-weight:600;margin:0 0 8px;color:var(--rose-deep)}
+.summary{font-family:var(--font-mono);font-size:13px}
+.aside{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:4px}
+.bar,.error,#tokens,.note{max-width:1080px;margin:0 auto}
+.bar{display:flex;gap:8px;margin-bottom:8px}
+input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--white);color:var(--dark);font:inherit}
+button{padding:10px 18px;border:0;border-radius:10px;background:var(--accent);color:var(--white);font:inherit;cursor:pointer}
+.error{min-height:18px;color:var(--danger);font-size:12px;margin-bottom:8px}
+.cols{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:719px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 2px 10px var(--shadow)}
+.panel h2{font-size:14px;margin:0 0 12px;color:var(--rose-deep)}
+.group{margin-bottom:16px}
+.group h3{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);margin:0 0 6px}
+.card{padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer}
+.card:last-child{border-bottom:0}
+.head{display:flex;gap:10px;align-items:baseline;font-size:13px}
+.cid{font-family:var(--font-mono);font-size:11px;color:var(--accent);flex:none}
+.fs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);flex:none}
+.detail{display:none;margin-top:8px;padding:8px;border-radius:8px;background:var(--blush);font-size:12px;line-height:1.5;white-space:pre-wrap}
+.card.open .detail{display:block}
+footer{margin-top:18px;font-family:var(--font-mono);font-size:11px;line-height:1.8}
+.note{display:block;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>relate-memory · ledger</h1>
+  <div class="summary" id="summary"></div>
+  <div class="aside" id="asof"></div>
+</header>
+<div class="bar"><input id="q" value="what day is the halcyon interview"><button id="go">ask</button></div>
+<div class="error" id="error"></div>
+<div class="cols">
+  <section class="panel"><h2 id="leftTitle"></h2><div id="injected"></div></section>
+  <section class="panel"><h2 id="rightTitle"></h2><div id="excluded"></div></section>
+</div>
+<footer>
+  <span id="tokens"></span>
+  <span class="note">hint is what the prompt carries; all turns is the whole history.</span>
+</footer>
+<script>
+const el = id => document.getElementById(id);
+function card(item){
+  const a = document.createElement('article'); a.className = 'card';
+  const head = document.createElement('div'); head.className = 'head';
+  const id = document.createElement('span'); id.className = 'cid'; id.textContent = item.id;
+  const fs = document.createElement('span'); fs.className = 'fs'; fs.textContent = item.first_sentence;
+  const meta = document.createElement('span'); meta.className = 'meta';
+  meta.textContent = `${item.status} · ${Number(item.score).toFixed(2)}`;
+  head.append(id, fs, meta);
+  const detail = document.createElement('div'); detail.className = 'detail'; detail.textContent = item.text;
+  a.append(head, detail);
+  a.addEventListener('click', () => a.classList.toggle('open'));
+  return a;
+}
+function render(data){
+  el('summary').textContent = `${data.counts.candidates} 个候选 → 进了 ${data.counts.injected} · 丢了 ${data.counts.excluded}`;
+  el('asof').textContent = `as of ${data.as_of === null ? 'now' : data.as_of}`;
+  el('leftTitle').textContent = `进了 ${data.counts.injected} 条`;
+  el('rightTitle').textContent = `丢了 ${data.counts.excluded} 条`;
+  el('injected').replaceChildren(...data.injected.map(card));
+  const right = el('excluded'); right.replaceChildren();
+  for(const [reason, n] of Object.entries(data.by_reason)){
+    const g = document.createElement('section'); g.className = 'group';
+    const h = document.createElement('h3'); h.textContent = `${reason} · ${n}`;
+    g.append(h);
+    for(const item of data.excluded.filter(x => x.reason === reason)) g.append(card(item));
+    right.append(g);
+  }
+  el('tokens').textContent = `hint ${data.hint.chars} chars / ${data.hint.tokens} tokens · all turns ${data.all_turns.chars} chars / ${data.all_turns.tokens} tokens`;
+}
+async function ask(q){
+  el('error').textContent = '';
+  try{
+    const res = await fetch(`/api/ask?q=${encodeURIComponent(q)}`);
+    if(!res.ok){ el('error').textContent = `request failed: ${res.status}`; return; }
+    render(await res.json());
+  }catch(e){ el('error').textContent = `request failed: ${e.message}`; }
+}
+el('go').addEventListener('click', () => ask(el('q').value.trim()));
+el('q').addEventListener('keydown', e => { if(e.key === 'Enter') ask(el('q').value.trim()); });
+ask('what day is the halcyon interview');
+</script>
+</body>
+</html>

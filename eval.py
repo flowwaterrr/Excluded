@@ -162,6 +162,32 @@ def table(header: list[str], rows: list[list[str]]) -> list[str]:
     return out
 
 
+def blocked_table() -> list[list[str]]:
+    """The other half of the score: cards the gates were meant to keep out.
+
+    A hit count says how often the right card got in. It says nothing about the
+    cards that must not, so this counts those separately.
+    """
+    rows = []
+    for q, _expected, must_not, _mode in CASES:
+        if not must_not:
+            continue
+        result = run.recall(run.STORE, q, as_of=run.PROBE_NOW, write=False)
+        injected = {x["id"] for x in result["injected"]}
+        for cid in sorted(must_not):
+            rows.append(["tuning", q, cid,
+                         "kept out" if cid not in injected else "leaked"])
+    for case in json.loads(HELDOUT.read_text()):
+        if not case["must_not"]:
+            continue
+        result = run.recall(run.STORE, case["q"], as_of=run.PROBE_NOW, write=False)
+        injected = {x["id"] for x in result["injected"]}
+        for cid in case["must_not"]:
+            rows.append(["held-out", case["q"], cid,
+                         "kept out" if cid not in injected else "leaked"])
+    return rows
+
+
 def heldout_table() -> tuple[list[list[str]], int, int]:
     """The eight questions in eval/heldout.json, read verbatim and never edited."""
     cases = json.loads(HELDOUT.read_text())
@@ -394,6 +420,25 @@ def main() -> None:
         "injection; the contract count only requires that the named cards stay "
         "out. Both are printed because a judge who recomputes will get the "
         "strict number, and it should match.",
+        "",
+        "### What the gates kept out",
+        "",
+        "The counts above say how often the answering card got in. This says how "
+        "often a card that must not appear was kept out — the same gates, the "
+        "other direction.",
+        "",
+    ]
+    blocked_rows = blocked_table()
+    kept_out = sum(1 for row in blocked_rows if row[3] == "kept out")
+    doc.extend(table(["set", "question", "card", "result"], blocked_rows))
+    doc += [
+        "",
+        f"**{kept_out}/{len(blocked_rows)}**. The three leaks are named rather than "
+        "summarised: `c015` is a summary member that still wins on keywords, "
+        "`c007` is superseded but still `active` in the shipped seed until "
+        "`supersede c007 c022` runs, and `c013` is the sister card that answers a "
+        "different question about the same person. A gate that never leaked would "
+        "be a gate that also drops answers.",
         "",
         "## 3. Tokens — four assemblies, two encodings",
         "",

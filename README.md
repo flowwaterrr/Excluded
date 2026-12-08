@@ -22,6 +22,26 @@ graph LR
 
 **8/12 tuning · 4/8 held-out (strict) · 5/8 must_not · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, eleven in code**
 
+## One card, two questions, one edge
+
+`c011` — *interview at halcyon on the 14th* — is the **top-scoring card for two
+different questions**, and the same edge throws it out both times:
+
+| question | `c011` rel | what happens next |
+|---|---:|---|
+| what day is the halcyon interview | 0.850 | `SUPERSEDED_BY` → `c016`, **the 21st**: the edge corrects the answer |
+| what is the airline refund policy on mars | 0.751 | `SUPERSEDED_BY`, no successor to offer: the edge removes a wrong answer, and six unrelated cards take its place |
+
+A text score cannot separate 0.850 from 0.751 — both are "this card is about the
+question", and both are wrong for a different reason. The edge separates them
+correctly in one case and honestly fails in the other.
+
+**The edge can throw out a wrong top card. It cannot invent a right one.** That
+distinction is what this repo records: not that the ranking is good, but that
+every ranking decision, including the wrong ones, is written down where you can
+check it.
+
+
 208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
 layer alone is 53 of those 459 tokens (11.5%) — 88.5% smaller than the raw turns
 it replaces — quoted as the memory layer and never as the prompt.

@@ -40,6 +40,24 @@ Every table below is produced by that one command. Nothing in it needs a key, a 
 
 **4/8 strict · 5/8 under the must_not contract**. Two of the eight expect nothing at all. The strict count requires an empty injection; the contract count only requires that the named cards stay out. Both are printed because a judge who recomputes will get the strict number, and it should match.
 
+### What the gates kept out
+
+The counts above say how often the answering card got in. This says how often a card that must not appear was kept out — the same gates, the other direction.
+
+| set      | question                                                             | card | result   |
+|----------|----------------------------------------------------------------------|------|----------|
+| tuning   | Anything I should know about this week?                              | c013 | kept out |
+| tuning   | Anything I should know about this week?                              | c014 | kept out |
+| tuning   | Anything I should know about this week?                              | c015 | leaked   |
+| held-out | Is Pepper walking normally again after the stomach thing at the vet? | c007 | leaked   |
+| held-out | What does my sister do for a living?                                 | c013 | leaked   |
+| held-out | What does my sister do for a living?                                 | c015 | kept out |
+| held-out | What am I drinking now, milk-tea wise?                               | c005 | kept out |
+| held-out | When is the Halcyon interview?                                       | c011 | kept out |
+| held-out | What time did you tell me to come back to the vet that night?        | c010 | kept out |
+
+**6/9**. The three leaks are named rather than summarised: `c015` is a summary member that still wins on keywords, `c007` is superseded but still `active` in the shipped seed until `supersede c007 c022` runs, and `c013` is the sister card that answers a different question about the same person. A gate that never leaked would be a gate that also drops answers.
+
 ## 3. Tokens — four assemblies, two encodings
 
 | assembly               | chars | o200k_base | cl100k_base |

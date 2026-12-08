@@ -338,12 +338,11 @@ def main() -> None:
     out = (Path(args.out) if args.out else
            (EVIDENCE if store_path.resolve() == (ROOT / "store" / "memory.rl").resolve()
             else Path("/tmp/EVIDENCE-scratch.md")))
-    display = store_path if store_path.is_absolute() else store_path.resolve()
-    if not store_path.is_absolute():
-        try:
-            display = display.relative_to(ROOT)
-        except ValueError:
-            pass
+    display = store_path.resolve()
+    try:
+        display = display.relative_to(ROOT)
+    except ValueError:
+        pass
     store_hash = sha256(run.STORE)
     rows, hits = retrieval_table()
     held_rows, held_hits = heldout_table()

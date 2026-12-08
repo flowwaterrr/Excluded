@@ -340,11 +340,17 @@ def not_covered_block() -> list[str]:
         "- **A paraphrase reads as a new memory.** The vector is lexical-fuzzy, not "
         "semantic: `how old is pepper` misses `c004` (`he's 9. arthritic hip`) because "
         "no token is shared, and a 96-dim hashed char-ngram cannot bridge that. The "
-        "gate that keeps `sparrow` honest is the same gate that drops this.",
-        "- **The honest-empty path does not survive scale.** On the 52-turn store a "
-        "word absent from the corpus injects nothing; on the 400-turn store all five "
-        "questions that must return nothing still inject 4–6 cards, because gate 2 "
-        "keeps the score top 10. Measured in `docs/CORPUS.md`, not tuned away.",
+        "gate that keeps `sparrow` honest is the same gate that drops this. The fix is "
+        "an embedder (bge-small or all-MiniLM, both free and local), which is a "
+        "dependency this repo does not take today.",
+        "- **The store cannot say \"I don't know\" about an attribute it never recorded.** "
+        "`docs/CORPUS.md` measures seven gates against that question and all seven fail, "
+        "because the five unanswerable questions share their words with the answerable "
+        "ones — only the meaning differs. The next step is not another threshold but an "
+        "`Aspect` declaration (pet: name, breed, weight, feeding, vet; place: floor, rent, "
+        "lift; shop: name, wage, hours): with a closed list of fields the record is "
+        "supposed to cover, \"absent\" can mean \"never stated\" and a `Gap` can be "
+        "written. Without it, absent means nothing.",
         "- **The relation lives in two places, written by one command.** `SUPERSEDED_BY` "
         "and `Card.status` are both written by `supersede`, in one transaction. A single "
         "writer means the only inconsistency is a hand-edited store, and the probe then "

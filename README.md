@@ -321,7 +321,11 @@ Three sets, two commands. The first two come from `python eval.py` and land in
 - **second corpus (30)** — 400 turns, 199 cards, written from the author's own
   speaking style; the cards are user side only — assistant replies stay in the
   store as context but never become one. `run.py` was not changed for it.
-  **18/30** evidence, **0/5** on the questions that must return nothing. It has
+  **18/30** evidence, **0/5** on the five questions whose answer the corpus never
+  states. That zero is the finding, not a number left to fix: `docs/CORPUS.md`
+  measures seven gates against it — thresholds, coverage, distribution shape, a
+  real IDF vector — and all seven fail, because the five differ from the
+  answerable ones in meaning, not in words. It has
   one edge type — 199 `FROM` edges, no entities, no summaries, no supersedes —
   so it measures the two retrieval legs, not the graph.
   `python eval/corpus_eval.py` rebuilds the store and writes `docs/CORPUS.md`.
@@ -390,3 +394,15 @@ the same `recall`. The vector is a deterministic
 **lexical-fuzzy vector** (96-dim hashed char n-grams) in `tools/hashvec.py` — not
 semantic search, no key, no network after the one-time vocabulary download. The
 gaps that remain are named in `docs/EVIDENCE.md` rather than left silent.
+
+Two things are named there and are the next work, in order:
+
+1. **An `Aspect` declaration**, so the store can say "I never recorded this"
+   instead of injecting the nearest thing. `docs/CORPUS.md` measures seven
+   abstention gates and all seven fail; the missing ingredient is a closed list
+   of fields per entity type, not another threshold.
+2. **A real embedder** (`bge-small-en-v1.5` or `all-MiniLM-L6-v2`, both free and
+   local). It does not fix the five questions — semantic similarity ranks them
+   *higher*, not lower — but it does fix the off-topic case and would let the
+   0.20/0.80 split go back to 0.70/0.30, which is what the weight is worth on a
+   leg that discriminates.

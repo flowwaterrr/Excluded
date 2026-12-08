@@ -4,11 +4,27 @@ A graph-shaped token ledger for old-chat recall: every candidate is either
 injected into the prompt or excluded with a reason, and the ledger survives a
 restart.
 
-**8/12 tuning · 5/8 held-out · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, ten in code**
+```mermaid
+graph LR
+  T[Turn] -->|FROM| C[Card]
+  C -->|MENTIONS| E[Entity]
+  C -->|SUPERSEDED_BY| C2[Card]
+  C -->|SUMMARIZES| C3[Card]
+  Q[Query] -->|INJECTED| C
+  Q -->|EXCLUDED reason| C
+  Q -->|PULLED| C
+  Q -->|UNANSWERED| G[Gap]
+```
+
+读法：一次 `recall` 产生一个 `Query`，它对每个候选卡写一条 `INJECTED` 或
+`EXCLUDED {reason}`——**这条边是这个项目存在的理由**，也是相似度搜索给不出的表。
+`SUPERSEDED_BY` 和 `retracted` 是记忆的两条退场路径，`Gap` 记下答不上的问题。
+
+**8/12 tuning · 4/8 held-out (strict) · 5/8 must_not · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, ten in code**
 
 208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
-layer alone is 53 of those 459 tokens (88.5%), quoted as the memory layer and
-never as the prompt.
+layer alone is 53 of those 459 tokens (11.5%) — 88.5% smaller than the raw turns
+it replaces — quoted as the memory layer and never as the prompt.
 
 The two question counts are different sets, and both are in the repo: the twelve
 were the tuning set the gates were built against, the eight were written down
@@ -61,9 +77,13 @@ times and never opened still has `access: 0`.
 
 ## Setup and run
 
-No Docker, no API key, no network at runtime. Python 3.9+.
+No Docker, no API key. One network call, once: `tiktoken` downloads its vocabulary
+on first use. Pre-warm it offline with
+`python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"` — after that
+nothing in this repo touches the network. Python 3.9+.
 
-Four commands write to the store — `recall`, `supersede`, `probe P7` and `whatif`
+Five commands write to the store — `recall`, `supersede`, `retract`, `probe P7` and
+`whatif`
 (`recall` writes even without `--pull`: it records the `INJECTED` / `EXCLUDED`
 edges). Run them on a copy, never on the committed one:
 
@@ -112,16 +132,17 @@ both SEARCH legs filter `c.ts <= $now`.
 
 The seed ships the initial graph. Two kinds of relation are written at runtime:
 `recall` writes the `INJECTED` / `EXCLUDED` edges for every candidate of every
-query (plus the `Query` and `Metric` rows), and `supersede` writes one
-`SUPERSEDED_BY` edge and the status that goes with it. `c007 → c022` is
+query (plus the `Query` and `Metric` rows), `supersede` writes one
+`SUPERSEDED_BY` edge and the status that goes with it, and `retract` writes a
+`retracted` status and an `EXCLUDED {reason: 'retracted'}` row with no successor. `c007 → c022` is
 deliberately left out of the seed, so `python run.py supersede c007 c022 --store /tmp/try.rl` creates
 it live and it survives a restart.
 
 ## Where the data lives
 
 `store/memory.rl` — one file, 147 KB, committed. `python seed/load.py` rebuilds it
-from `seed/dialogue.json`; `recall`, `supersede`, `probe P7` and `whatif` are the
-four commands that write to it; the first three write new nodes and edges,
+from `seed/dialogue.json`; `recall`, `supersede`, `retract`, `probe P7` and `whatif`
+are the five commands that write to it; the first three write new nodes and edges,
 `whatif` restores the status but rewrites pages. A rebuilt
 store is not byte-identical to the committed one — internal ids and page layout
 differ — but the graph it holds is the same: same node counts, same edges, same
@@ -141,11 +162,13 @@ python run.py audit c011
 python run.py meter
 python run.py tokens            # four assemblies, two encodings
 python run.py supersede c007 c022 --store /tmp/try.rl
+python run.py retract c008 "the model number was never right" --store /tmp/try.rl
+python run.py gaps --store /tmp/try.rl
 python eval.py                  # -> docs/EVIDENCE.md
 ```
 
 `recall` prints the candidate count, the injected Cards, and the excluded Cards
-with one of the ten fixed reasons. Before writing an `INJECTED` edge it re-reads
+with one of the eleven fixed reasons. Before writing an `INJECTED` edge it re-reads
 the source `Turn` and rejects a card whose text is no longer inside it as
 `stale_citation`. `injected + excluded == candidates` is a test, not a promise:
 the candidate set is the union of both SEARCH legs and the Cypher has no
@@ -191,7 +214,8 @@ python serve.py          # then open http://127.0.0.1:8000/
 One question, and the page shows what went into the prompt and what was
 dropped, grouped by the reason recorded on the `EXCLUDED` edge. It is the
 same `recall()` the CLI runs — the page is a window on the ledger, not a
-second implementation.
+second implementation. The page calls `/api/ask`, which is `write=False`: opening
+it never changes the store. To see a query in the ledger, run `recall` on a copy.
 
 ## How the score is computed
 
@@ -264,7 +288,7 @@ Three sets, two commands. The first two come from `python eval.py` and land in
 
 - **tuning set (12)** — built while the gates were tuned: **8/12**.
 - **held-out set (8)** — `eval/heldout.json`, written before it was run and not
-  edited after: **5/8**.
+  edited after: **4/8** strict, **5/8** under the must_not contract.
 - **second corpus (30)** — 400 turns, 199 cards, written from the author's own
   speaking style; the cards are user side only — assistant replies stay in the
   store as context but never become one. `run.py` was not changed for it.
@@ -285,7 +309,9 @@ relation is written by the program, not seeded.
 write/read with both file hashes, P1–P7 verbatim, an ablation of the
 `c005 → c021` relation, and a `Not covered yet` section that names what does not
 work. §8 is a five-row edge-followed demonstration, not a benchmark: the
-ranker's graph terms were measured at zero delta on the 20-question set, and the
+ranker's `status` term left both sets unchanged on the 20-question set; the `hop`
+term costs one held-out question and is kept because it is what makes `probe P1` a
+demonstration, and the
 table shows what the graph does that the ranker does not.
 
 ## Measured numbers
@@ -326,8 +352,10 @@ on what gets injected.
 
 ## Cut
 
-No decay engine, organizer, health check, retraction, unresolved queue, MCP
-server, cron, embeddings model, config file or UI. The vector is a deterministic
+No decay engine, organizer, health check, unresolved queue, MCP server, cron,
+embeddings model or config file. `retract` is one explicit write, not a decay
+engine; `gaps` records one question, not a queue; the UI is a read-only page over
+the same `recall`. The vector is a deterministic
 **lexical-fuzzy vector** (96-dim hashed char n-grams) in `tools/hashvec.py` — not
-semantic search, no key, no network. The gaps that remain are named in
-`docs/EVIDENCE.md` rather than left silent.
+semantic search, no key, no network after the one-time vocabulary download. The
+gaps that remain are named in `docs/EVIDENCE.md` rather than left silent.

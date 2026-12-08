@@ -41,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
-    if not STORE.exists():
+    if not (STORE.is_file() and STORE.stat().st_size > 0):
         raise SystemExit(f"no store at {STORE}")
     print(f"http://127.0.0.1:{port}/  (store: {STORE.relative_to(ROOT)})")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

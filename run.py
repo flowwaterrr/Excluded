@@ -67,7 +67,14 @@ ENCODINGS = ("o200k_base", "cl100k_base")
 
 @lru_cache(maxsize=None)
 def _encoding(name: str):
-    return tiktoken.get_encoding(name)
+    try:
+        return tiktoken.get_encoding(name)
+    except Exception as e:
+        raise SystemExit(
+            f"tiktoken could not load {name!r}: {e}\n"
+            "It downloads its vocabulary on first use. Run once with network:\n"
+            f"  python -c \"import tiktoken; tiktoken.get_encoding('{name}')\""
+        ) from e
 
 
 def count_tokens(text: str, name: str = "o200k_base") -> int:
@@ -199,7 +206,9 @@ def classify(question: str, candidates: list[dict], sources: dict[str, dict],
         cid = row["id"]
         src = sources.get(cid, {})
         reason = None
-        if row.get("status") == "superseded":
+        if row.get("status") == "retracted":
+            reason = "retracted"                          # gate order 0
+        elif row.get("status") == "superseded":
             reason = "superseded"                         # gate order 1
         elif row.get("status") == "locked" and not ({"dana", "sister"} & qwords):
             reason = "locked_by_user"                     # gate order 2
@@ -285,6 +294,21 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
                     "MATCH (q:Query {id:$qid}), (c:Card {id:$cid}) "
                     "CREATE (q)-[:EXCLUDED {reason:$reason}]->(c)",
                     {"qid": qid, "cid": item["id"], "reason": item["reason"]},
+                )
+            if not kept:
+                # Nothing reached the prompt. Record the question itself, so a
+                # question the graph could not answer leaves a row instead of
+                # leaving nothing. Mirrors the `unresolved` ledger in lin111.
+                g = db.execute("MATCH (g:Gap) RETURN count(g) AS n").single()["n"]
+                db.execute(
+                    "CREATE (:Gap {id:$gid, question:$q, ts:$ts, reason:$reason})",
+                    {"gid": f"g{g + 1:03d}", "q": question, "ts": ts,
+                     "reason": "no_card_reached_the_prompt"},
+                )
+                db.execute(
+                    "MATCH (q:Query {id:$qid}), (g:Gap {id:$gid}) "
+                    "CREATE (q)-[:UNANSWERED]->(g)",
+                    {"qid": qid, "gid": f"g{g + 1:03d}"},
                 )
             if pull:
                 rank_no = next((i for i, item in enumerate(kept, start=1)
@@ -708,6 +732,54 @@ def tokens(db_path: Path = STORE) -> dict:
     return counts
 
 
+def retract(card: str, reason: str, db_path: Path = STORE) -> dict:
+    """A card that was never true. No successor — supersede is the other path."""
+    if not reason.strip():
+        raise SystemExit("retract: a reason is required")
+    db = open_store(db_path)
+    try:
+        row = db.execute("MATCH (c:Card {id:$id}) RETURN c.status AS status",
+                         {"id": card}).single()
+        if row is None:
+            raise SystemExit(f"retract: no card {card}")
+        before = row["status"]
+        if before == "retracted":
+            print(f"retract: {card}\n  already retracted, nothing written")
+            return {"status": before, "wrote": False}
+        db.autocommit = False
+        db.execute("MATCH (c:Card {id:$id}) SET c.status = 'retracted'", {"id": card})
+        n = db.execute("MATCH (q:Query) RETURN count(q) AS n").single()["n"]
+        qid = f"q{n + 1:03d}"
+        db.execute(
+            "CREATE (:Query {id:$id, ts:$ts, raw:$raw, keywords:$keywords, "
+            "budget_chars:0})",
+            {"id": qid, "ts": as_utc_iso(None), "raw": f"retract {card}",
+             "keywords": ["retract", card]},
+        )
+        db.execute(
+            "MATCH (q:Query {id:$qid}), (c:Card {id:$cid}) "
+            "CREATE (q)-[:EXCLUDED {reason:$reason}]->(c)",
+            {"qid": qid, "cid": card, "reason": "retracted"},
+        )
+        db.commit()
+        db.autocommit = True
+        print(f"retract: {card}\n  {before} -> retracted\n  reason: {reason}")
+        return {"status": "retracted", "before": before, "wrote": True}
+    finally:
+        db.close()
+
+
+def gaps(db_path: Path = STORE) -> list[dict]:
+    """Questions that reached no card at all. Read-only."""
+    db = open_store(db_path, read_only=True)
+    try:
+        return [dict(r) for r in db.execute(
+            "MATCH (g:Gap) RETURN g.id AS id, g.question AS question, "
+            "g.ts AS ts, g.reason AS reason ORDER BY g.ts, g.id")]
+    finally:
+        db.close()
+
+
 def supersede(old: str, new: str, db_path: Path = STORE) -> dict:
     """Write the edge at runtime, not in the seed. Idempotent."""
     if old == new:
@@ -781,6 +853,11 @@ def main():
     supersede_cmd = sub.add_parser("supersede")
     supersede_cmd.add_argument("old")
     supersede_cmd.add_argument("new")
+    retract_cmd = sub.add_parser("retract")
+    retract_cmd.add_argument("card_id")
+    retract_cmd.add_argument("reason", nargs="+",
+                             help="why it was never true (required)")
+    sub.add_parser("gaps")
     probe_cmd = sub.add_parser("probe")
     probe_cmd.add_argument("probe_id")
     whatif_cmd = sub.add_parser("whatif")
@@ -817,6 +894,17 @@ def main():
         tokens(db)
     elif args.command == "supersede":
         supersede(args.old, args.new, db)
+    elif args.command == "retract":
+        retract(args.card_id, " ".join(args.reason), db)
+    elif args.command == "gaps":
+        found = gaps(db)
+        if not found:
+            print("gaps: none — every question so far reached at least one card")
+        else:
+            print(f"gaps ({len(found)}):")
+            for g in found:
+                print(f"  {g['id']}  {g['ts'][:10]}  {g['question']}")
+                print(f"        {g['reason']}")
     elif args.command == "probe":
         probe(args.probe_id, db)
     elif args.command == "whatif":

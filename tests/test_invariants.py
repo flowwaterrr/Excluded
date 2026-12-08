@@ -16,11 +16,11 @@ from tools.meter import HINT_HEADER, assemble_hint  # noqa: E402
 REASONS = {
     "below_similarity", "no_keyword_hit", "self_echo", "in_window", "duplicate",
     "over_budget", "no_user_lines", "superseded", "locked_by_user",
-    "stale_citation",
+    "stale_citation", "retracted",
 }
-LABELS = {"Turn", "Card", "Entity", "Query", "Metric"}
+LABELS = {"Turn", "Card", "Entity", "Query", "Metric", "Gap"}
 EDGES = {"FROM", "MENTIONS", "SUPERSEDED_BY", "SUMMARIZES", "INJECTED",
-         "EXCLUDED", "PULLED"}
+         "EXCLUDED", "PULLED", "UNANSWERED"}
 
 
 def rows(db, cypher, params=None):
@@ -255,6 +255,29 @@ def test_hop_scores_two_rings_and_never_reaches_locked_cards():
     assert "c013" not in hop
 
 
+def test_hop_reaches_the_second_ring_on_a_graph_built_for_it():
+    """The shipped corpus never produces 0.4 — every northgate card is already a
+    one-hop neighbour of pepper — so the two-ring branch is proved on its own graph."""
+    db = relate.connect(":memory:")
+    try:
+        db.autocommit = False
+        ts = "2026-10-01T00:00:00+00:00"
+        for cid in ("a1", "b1", "c1", "d1"):
+            db.execute("CREATE (:Card {id:$id, status:'active', ts:$ts})",
+                       {"id": cid, "ts": ts})
+        for name in ("pepper", "northgate", "canal"):
+            db.execute("CREATE (:Entity {name:$n})", {"n": name})
+        for cid, ent in (("a1", "pepper"), ("b1", "pepper"), ("b1", "northgate"),
+                         ("c1", "northgate"), ("c1", "canal"), ("d1", "canal")):
+            db.execute("MATCH (c:Card {id:$c}), (e:Entity {name:$e}) "
+                       "CREATE (c)-[:MENTIONS]->(e)", {"c": cid, "e": ent})
+        db.commit()
+        hop = run.hop_map(db, "pepper", "2026-12-01T00:00:00+00:00")
+    finally:
+        db.close()
+    assert hop == {"a1": 1.0, "b1": 1.0, "c1": 0.7, "d1": 0.4}, hop
+
+
 def test_header_counts_against_budget():
     long = {"first_sentence": "x" * run.HINT_CHARS}
     hint, kept, _ = assemble_hint([long])
@@ -351,7 +374,7 @@ def test_ledger_prints_the_shown_pulled_line(capsys):
 
 
 def test_reason_set_is_exactly_ten_and_every_edge_uses_one():
-    assert len(REASONS) == 10
+    assert len(REASONS) == 11
     db = relate.connect(str(run.STORE), read_only=True)
     try:
         used = {r["reason"] for r in rows(
@@ -382,8 +405,46 @@ def test_readme_quotes_the_prompt_token_headline():
     assert f"of which {b} is the 20-turn window alone" in readme
 
 
-def test_heldout_scores_five_of_eight():
+def test_retract_is_the_other_exit():
+    """supersede keeps a successor; retract has none. Both leave a ledger row."""
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        q = "what time did you tell me to come back to the vet"
+        assert "c008" in [r["id"] for r in run.recall(store, q, write=False)["injected"]]
+        run.retract("c008", "the model number was never right", store)
+        after = run.recall(store, q, write=False)
+        assert "c008" not in [r["id"] for r in after["injected"]]
+        assert {e["id"]: e["reason"] for e in after["excluded"]}["c008"] == "retracted"
+        db = relate.connect(str(store), read_only=True)
+        try:
+            edge = rows(db, "MATCH (:Query)-[e:EXCLUDED]->(:Card {id:'c008'}) "
+                            "WHERE e.reason = 'retracted' RETURN count(*) AS n")
+        finally:
+            db.close()
+        assert edge == [{"n": 1}], "one retraction row, not one per recall"
+
+
+def test_a_question_that_reaches_no_card_leaves_a_gap():
+    """The honest-empty path writes a row, so 'no answer' is auditable."""
+    with tempfile.TemporaryDirectory(dir=str(ROOT / "store")) as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copyfile(run.STORE, store)
+        assert run.gaps(store) == []
+        assert run.recall(store, "sparrow")["injected"] == []
+        assert [(g["question"], g["reason"]) for g in run.gaps(store)] == [
+            ("sparrow", "no_card_reached_the_prompt")]
+        db = relate.connect(str(store), read_only=True)
+        try:
+            n = rows(db, "MATCH (:Query)-[:UNANSWERED]->(:Gap) RETURN count(*) AS n")
+        finally:
+            db.close()
+        assert n == [{"n": 1}]
+
+
+def test_heldout_scores_four_of_eight():
     import eval as evidence          # eval.py is the scorer, not a second copy
-    rows, hits = evidence.heldout_table()
-    assert (hits, len(rows)) == (5, 8), f"{hits}/{len(rows)}"
-    assert "5/8 held-out" in (ROOT / "README.md").read_text()
+    rows, strict, loose = evidence.heldout_table()
+    assert (strict, len(rows)) == (4, 8), f"{strict}/{len(rows)}"
+    assert loose == 5, loose
+    assert "4/8 held-out" in (ROOT / "README.md").read_text()

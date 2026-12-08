@@ -18,7 +18,8 @@ WITH r.c AS c, r.kw AS kw, r.sim AS sim,
 WITH c, kw, sim, kw_norm,
      0.40 * sim
      + 0.20 * kw_norm
-     + 0.15 * (CASE WHEN c.status = 'active' THEN 1.0 ELSE 0.4 END)
+     + 0.15 * (CASE WHEN c.status = 'active' THEN 1.0
+                   WHEN c.status = 'retracted' THEN 0.0 ELSE 0.4 END)
      + 0.06 * coalesce($fresh[c.id], 0.0)
      + 0.05 * coalesce($hop[c.id], 0.0) AS score,
      0.7 * sim + 0.3 * kw_norm AS rel

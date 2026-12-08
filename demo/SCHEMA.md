@@ -6,17 +6,18 @@ Anything not in this file is out of scope for v1. If it needs a new label, the s
 
 One `.rl` file, directory mode: `store/memory.rl/`. Committed to the repo. `relate --database store/memory.rl --read-only`.
 
-## 5 labels
+## 6 labels
 
 | label | props | source |
 |---|---|---|
 | `Turn` | `id, role, ts, text` | `conversation_history` |
-| `Card` | `id, text, first_sentence, status, ts, kind, access` | `memories` (status: `active` \| `superseded` \| `locked` \| `demoted`; `kind`: `fact` \| `summary`) |
+| `Card` | `id, text, first_sentence, status, ts, kind, access` | `memories` (status: `active` \| `superseded` \| `retracted` \| `locked` \| `demoted`; `kind`: `fact` \| `summary`) |
 | `Entity` | `id, name, kind` | `person` \| `animal` \| `place` \| `org` |
 | `Query` | `id, ts, raw, keywords, budget_chars` | new. nothing in lin111 stores this |
 | `Metric` | `id, ts, injected, excluded, chars, tokens` | new. one row per Query, written after injection |
+| `Gap` | `id, question, ts, reason` | new. one row per query that reached no card |
 
-## 7 edges
+## 8 edges
 
 ```
 (:Card)-[:FROM]->(:Turn)
@@ -26,6 +27,7 @@ One `.rl` file, directory mode: `store/memory.rl/`. Committed to the repo. `rela
 (:Query)-[:INJECTED {rank, score, source}]->(:Card)
 (:Query)-[:EXCLUDED {reason}]->(:Card)
 (:Query)-[:PULLED {rank}]->(:Card)
+(:Query)-[:UNANSWERED]->(:Gap)
 ```
 
 `(:Query)-[:EXCLUDED]->(:Card)` is the only reason this project exists. Everything else is a port.
@@ -34,10 +36,10 @@ One `.rl` file, directory mode: `store/memory.rl/`. Committed to the repo. `rela
 opened. Only `PULLED` increments `Card.access` — a card shown nine times and never
 opened still has `access: 0`.
 
-## 10 exclusion reasons
+## 11 exclusion reasons
 
 Nine copied from `app/retrieval.py`, plus `stale_citation` from this repo's
-card/turn split. One `if` each.
+card/turn split, plus `retracted` for a card that was never true. One `if` each.
 
 | reason | where it comes from |
 |---|---|
@@ -78,7 +80,8 @@ WITH r.c AS c, r.kw AS kw, r.sim AS sim,
 WITH c, kw, sim, kw_norm,
      0.40 * sim
      + 0.20 * kw_norm
-     + 0.15 * (CASE WHEN c.status = 'active' THEN 1.0 ELSE 0.4 END)
+     + 0.15 * (CASE WHEN c.status = 'active' THEN 1.0
+                   WHEN c.status = 'retracted' THEN 0.0 ELSE 0.4 END)
      + 0.06 * coalesce($fresh[c.id], 0.0)
      + 0.05 * coalesce($hop[c.id], 0.0) AS score,
      0.7 * sim + 0.3 * kw_norm AS rel
@@ -87,6 +90,9 @@ RETURN c.id AS id, c.text AS text, c.first_sentence AS first_sentence,
 ORDER BY score DESC
 LIMIT $budget
 ```
+
+The shipped corpus only reaches one ring; the two-ring branch is proved on a
+four-card graph built for it (`tests/test_invariants.py`).
 
 There is **no `WHERE` on `score` or `rel`**. BM25 is unbounded and cosine is
 compressed into ~0.448–0.786, so `kw` is divided by this round's max before it

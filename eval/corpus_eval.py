@@ -64,6 +64,23 @@ def table(rows: list[list[str]], header: list[str]) -> list[str]:
            [line(r) for r in rows]
 
 
+def token_blocks() -> tuple[dict, dict]:
+    """The same four assemblies run.token_counts() uses, on the 400-turn corpus."""
+    turns = [t for s in json.loads(CORPUS.read_text())["sessions"] for t in s["turns"]]
+    as_of = turns[-1]["ts"]
+    question = json.loads(QUESTIONS.read_text())[-1]["question"]
+    ordered = sorted(turns, key=lambda t: t["ts"])
+    blocks = {
+        "A": "\n".join(t["text"] for t in turns),
+        "B": "\n".join(t["text"] for t in ordered[-run.WINDOW_TURNS:]),
+        "C": run.recall(STORE, question, as_of=as_of, write=False)["hint"],
+    }
+    blocks["D"] = blocks["B"] + blocks["C"]
+    counts = {k: {e: run.count_tokens(blocks[k], e) for e in run.ENCODINGS}
+              for k in blocks}
+    return blocks, counts
+
+
 def main() -> None:
     ensure_store()
     results = score()
@@ -133,6 +150,33 @@ def main() -> None:
         "still injected a card that carries the answer (`rent's 6800 but there's a lift` for a "
         "question whose gold turn is a different sentence about the same rent). The metric "
         "counts the sentence the corpus points at, which is the stricter reading.",
+        "",
+    ]
+
+    small_blocks, small_counts = run.token_counts()
+    big_blocks, big_counts = token_blocks()
+    enc = run.ENCODINGS[0]
+    token_rows = [
+        [f"{key}  {run.LABELS[key]}", str(len(small_blocks[key])),
+         str(small_counts[key][enc]), str(len(big_blocks[key])),
+         str(big_counts[key][enc])] for key in run.LABELS
+    ]
+    doc += [
+        "## Token cost — 52 turns vs 400 turns",
+        "",
+        "A all turns · B last-20 window · C assembled hint · D prompt (B + C), "
+        "tokenized with the same `o200k_base` encoder.",
+        "",
+    ]
+    doc += table(token_rows, ["assembly", "52 chars", "52 tokens",
+                              "400 chars", "400 tokens"])
+    doc += [
+        "",
+        f"prompt (D) vs all turns (A): "
+        f"{1 - small_counts['D'][enc] / small_counts['A'][enc]:.1%} saved at 52 turns, "
+        f"{1 - big_counts['D'][enc] / big_counts['A'][enc]:.1%} at 400 turns. "
+        "The window cost stays fixed while the history grows; the memory layer "
+        "is what scales.",
         "",
     ]
     DOC.parent.mkdir(parents=True, exist_ok=True)

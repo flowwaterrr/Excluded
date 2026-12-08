@@ -20,7 +20,7 @@ graph LR
 `EXCLUDED {reason}`——**这条边是这个项目存在的理由**，也是相似度搜索给不出的表。
 `SUPERSEDED_BY` 和 `retracted` 是记忆的两条退场路径，`Gap` 记下答不上的问题。
 
-**8/12 tuning · 4/8 held-out (strict) · 5/8 must_not · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, eleven in code**
+**8/12 tuning · 5/8 held-out (strict) · 6/8 must_not · prompt is 191 of 459 tokens (58.4%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, eleven in code**
 
 ## One card, two questions, one edge
 
@@ -42,8 +42,8 @@ every ranking decision, including the wrong ones, is written down where you can
 check it.
 
 
-208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
-layer alone is 53 of those 459 tokens (11.5%) — 88.5% smaller than the raw turns
+191 is the whole prompt — the last 20 turns plus the assembled hint. The memory
+layer alone is 36 of those 459 tokens (7.8%) — 92.2% smaller than the raw turns
 it replaces — quoted as the memory layer and never as the prompt.
 
 The two question counts are different sets, and both are in the repo: the twelve
@@ -242,12 +242,18 @@ it never changes the store. To see a query in the ledger, run `recall` on a copy
 ## How the score is computed
 
 `SEARCH ... FULLTEXT SCORE` is BM25 (unbounded); `SEARCH ... VECTOR SCORE` is
-cosine compressed into about 0.448–0.786 by the lexical-fuzzy vector. So the
-query normalises `kw` by this round's max `kw` before it meets `sim`:
+cosine over `tools/hashvec.py`, which is 96 dimensions of hashed character
+trigrams — lexical-fuzzy, not semantic. On the 400-turn corpus that cosine sits
+in **0.42–0.71 for every pair of English sentences** and 1.00 only for a
+self-match, so the leg carries a near-constant 0.29 into every `rel` and its
+variance is noise. It gets 0.2, and 0.8 goes to the leg that discriminates. That
+split is measured, not picked — see `docs/EVIDENCE.md` §8 and the comment at the
+top of `queries/recall.cypher`. The query normalises `kw` by this round's max
+`kw` before it meets `sim`:
 
 ```
-rel   = 0.7 * sim + 0.3 * kw_norm              # gates only
-score = 0.40 * sim + 0.20 * kw_norm
+rel   = 0.2 * sim + 0.8 * kw_norm              # gates only
+score = 0.20 * sim + 0.80 * kw_norm
         + 0.15 * importance
         + 0.06 * recency
         + 0.05 * hop                            # ordering only
@@ -311,32 +317,33 @@ Three sets, two commands. The first two come from `python eval.py` and land in
 
 - **tuning set (12)** — built while the gates were tuned: **8/12**.
 - **held-out set (8)** — `eval/heldout.json`, written before it was run and not
-  edited after: **4/8** strict, **5/8** under the must_not contract.
+  edited after: **5/8** strict, **6/8** under the must_not contract.
 - **second corpus (30)** — 400 turns, 199 cards, written from the author's own
   speaking style; the cards are user side only — assistant replies stay in the
   store as context but never become one. `run.py` was not changed for it.
-  **16/30** evidence, **0/5** on the questions that must return nothing. It has
+  **18/30** evidence, **0/5** on the questions that must return nothing. It has
   one edge type — 199 `FROM` edges, no entities, no summaries, no supersedes —
   so it measures the two retrieval legs, not the graph.
   `python eval/corpus_eval.py` rebuilds the store and writes `docs/CORPUS.md`.
 
 Every miss carries the exact `EXCLUDED` reason for the card that should have
 answered, and every question's candidates are fully accounted for. The three
-held-out misses are honest: a superseded card that is still `active` in the seed
-(`c007 → c022` is a runtime write), a question whose answer is not in the corpus
-at all, and one lexical miss (`below_similarity`). Run
-`python run.py supersede c007 c022 --store /tmp/try.rl` first, then `python
-eval.py --store /tmp/try.rl`, and the held-out set is 5/8 strict, 6/8 under the
-contract: the relation is written by the program, not seeded.
+held-out misses are honest: the sister card that answers a different question
+about the same person (`c013`, `locked_by_user` does not reach it), a question
+whose answer is not in the corpus at all, and one lexical miss
+(`below_similarity`). Superseding `c007` at runtime no longer moves the set — the
+keyword leg already keeps that card out, which is the gate working and the demo
+losing its illustration. `c007 → c022` is still exercised by `probe P1` and by
+§6's ablation, where deleting the edge makes the probe fail loudly.
 
 `docs/EVIDENCE.md` also carries the four token assemblies, a cross-process
 write/read with both file hashes, P1–P7 verbatim, an ablation of the
 `c005 → c021` relation, and a `Not covered yet` section that names what does not
-work. §8 is a five-row edge-followed demonstration, not a benchmark: the
-ranker's `status` term left both sets unchanged on the 20-question set; the `hop`
-term costs one held-out question and is kept because it is what makes `probe P1` a
-demonstration, and the
-table shows what the graph does that the ranker does not.
+work. §8 is a five-row edge-followed demonstration, not a benchmark: with the
+0.20/0.80 split neither the `status` term nor the `hop` term moves any of the
+four published numbers, so both are free to keep, and the `hop` term is what
+makes `probe P1` a demonstration. The table shows what the graph does that the
+ranker does not.
 
 ## Measured numbers
 
@@ -348,16 +355,16 @@ Nine-session timeline for the halcyon question (same output from `ledger` and
 | 2026-09-08 | 4 | 1 | 0 | 209 | 83 |
 | 2026-09-11 | 6 | 2 | 0 | 333 | 121 |
 | 2026-09-19 | 10 | 3 | 0 | 473 | 157 |
-| 2026-09-27 | 12 | 3 | 0 | 548 | 157 |
-| 2026-10-03 | 16 | 3 | 0 | 740 | 157 |
-| 2026-10-12 | 18 | 4 | 0 | 807 | 227 |
-| 2026-10-21 | 22 | 5 | 0 | 956 | 239 |
-| 2026-10-25 | 24 | 5 | 0 | 1045 | 239 |
-| 2026-10-29 | 24 | 4 | 0 | 1045 | 223 |
+| 2026-09-27 | 12 | 0 | 0 | 548 | 0 |
+| 2026-10-03 | 16 | 0 | 0 | 740 | 0 |
+| 2026-10-12 | 18 | 0 | 0 | 807 | 0 |
+| 2026-10-21 | 22 | 2 | 0 | 956 | 104 |
+| 2026-10-25 | 24 | 2 | 0 | 1045 | 104 |
+| 2026-10-29 | 24 | 3 | 0 | 1045 | 153 |
 
 `full_chars` is the sum of `text` over the Cards existing at that date; `chars` is
 the assembled hint, header included. The hint stays under 240 while `full_chars`
-grows from 209 to 1045: on 2026-10-29, 1045 chars exist and 223 enter the prompt.
+grows from 209 to 1045: on 2026-10-29, 1045 chars exist and 153 enter the prompt.
 
 `pulled` is 0 on every row. That is the seed's honest state: nothing in the
 dialogue opens a detail. The column moves when you run `probe P7`, on its own
@@ -366,13 +373,13 @@ query at the probe clock, so the nine historical rows stay 0.
 `meter` ends with the consolidation pair:
 
 ```
-consolidation at last date: 223 chars before -> 86 chars after
+consolidation at last date: 153 chars before -> 86 chars after
 ```
 
-223 is the hint the store assembles at that date, four lines. 86 is the same
-question answered by the one summary line covering those four members. The gap is
-137 chars, and it is why a summary card exists: it is the line you pull, not a cap
-on what gets injected.
+153 is the hint the store assembles at that date, three lines. 86 is the same
+question answered by the one summary line covering the members it summarizes. The
+gap is 67 chars, and it is why a summary card exists: it is the line you pull, not
+a cap on what gets injected.
 
 ## Cut
 

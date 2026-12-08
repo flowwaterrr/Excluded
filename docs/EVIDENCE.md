@@ -6,20 +6,20 @@ Every table below is produced by that one command. Nothing in it needs a key, a 
 
 ## 1. Retrieval — tuning set (12), every candidate accounted for
 
-| #  | question                                | expected                 | injected                     | verdict | reason if missed |
-|----|-----------------------------------------|--------------------------|------------------------------|---------|------------------|
-| 1  | What day is the halcyon interview?      | c016, s02                | s02, c016, c015, c019        | hit     | -                |
-| 2  | I'm back on what, milk-tea-wise?        | c021, s03                | c021, c012, c019, c015, c004 | hit     | -                |
-| 3  | Anything I should know about this week? | none of c013, c014, c015 | c015, c020, c019, c018       | MISS    | leaked c015      |
-| 4  | sparrow                                 | nothing                  | -                            | hit     | -                |
-| 5  | How was it?                             | c018, c019               | c021, c014, c015, c006       | MISS    | below_similarity |
-| 6  | Where did I move?                       | c002, s01                | c012, c019, c014, c015       | MISS    | below_similarity |
-| 7  | Tell me about Pepper                    | c003, c004, c022, s03    | c007, s03, c015, c003, c022  | hit     | -                |
-| 8  | What did they ask about the product?    | c019                     | c019, c015, c006, c009       | hit     | -                |
-| 9  | When will they get back to me?          | c017, c020               | c021, s02, c015, c009, c008  | MISS    | below_similarity |
-| 10 | Who is Dana?                            | c013                     | c013                         | hit     | -                |
-| 11 | Is Pepper walking normally again?       | c022, s03                | c022, s03, c007, c003        | hit     | -                |
-| 12 | Which shop does the tea right?          | c006                     | c006, s02, c015, c010        | hit     | -                |
+| #  | question                                | expected                 | injected                          | verdict | reason if missed |
+|----|-----------------------------------------|--------------------------|-----------------------------------|---------|------------------|
+| 1  | What day is the halcyon interview?      | c016, s02                | s02, c016, c019                   | hit     | -                |
+| 2  | I'm back on what, milk-tea-wise?        | c021, s03                | c021, c019, c010                  | hit     | -                |
+| 3  | Anything I should know about this week? | none of c013, c014, c015 | c015, c020, c018, c019            | MISS    | leaked c015      |
+| 4  | sparrow                                 | nothing                  | -                                 | hit     | -                |
+| 5  | How was it?                             | c018, c019               | c021, c014, c001, c015            | MISS    | below_similarity |
+| 6  | Where did I move?                       | c002, s01                | c018, c019, c012, c001, c014      | MISS    | below_similarity |
+| 7  | Tell me about Pepper                    | c003, c004, c022, s03    | c007, s03, c018, c022, c003       | hit     | -                |
+| 8  | What did they ask about the product?    | c019                     | c019, c009                        | hit     | -                |
+| 9  | When will they get back to me?          | c017, c020               | c021, c009, s02, c008, c019, c002 | MISS    | below_similarity |
+| 10 | Who is Dana?                            | c013                     | c013                              | hit     | -                |
+| 11 | Is Pepper walking normally again?       | c022, s03                | c022, s03                         | hit     | -                |
+| 12 | Which shop does the tea right?          | c006                     | c006                              | hit     | -                |
 
 **8/12** questions put the answering card into the prompt. A miss is not silent: the reason column is the `EXCLUDED` edge written for that card, so every candidate is either injected or explained. This set was used while the gates were built; it is not held out.
 
@@ -27,18 +27,18 @@ Every table below is produced by that one command. Nothing in it needs a key, a 
 
 `eval/heldout.json`, verbatim, written before it was run and not edited after.
 
-| # | question                                                             | expected | injected                         | verdict | note                           |
-|---|----------------------------------------------------------------------|----------|----------------------------------|---------|--------------------------------|
-| 1 | Which shop makes my milk tea the way I like it?                      | c006     | c006, c015, s02, c012, c001      | hit     | -                              |
-| 2 | Which month did I say I was moving?                                  | c001     | c001, c015, c014, c012, c021     | hit     | -                              |
-| 3 | Is Pepper walking normally again after the stomach thing at the vet? | c022     | c022, s03, c007, c006, s02, c009 | MISS    | leaked c007                    |
-| 4 | What does my sister do for a living?                                 | nothing  | c013, c014, c018, c020, c021     | MISS    | leaked c013                    |
-| 5 | How long is my sister staying with me?                               | c013     | c013, c006                       | hit     | -                              |
-| 6 | What am I drinking now, milk-tea wise?                               | c021     | c019, c015, c012, c014           | MISS    | below_similarity               |
-| 7 | When is the Halcyon interview?                                       | c016     | s02, c016, c015, c006, c002      | hit     | -                              |
-| 8 | What time did you tell me to come back to the vet that night?        | nothing  | s02, c015, c008, c006            | MISS    | injected s02, c015, c008, c006 |
+| # | question                                                             | expected | injected                    | verdict | note                                 |
+|---|----------------------------------------------------------------------|----------|-----------------------------|---------|--------------------------------------|
+| 1 | Which shop makes my milk tea the way I like it?                      | c006     | c006, c015, c014, c001      | hit     | -                                    |
+| 2 | Which month did I say I was moving?                                  | c001     | c001, c021, c018, c019      | hit     | -                                    |
+| 3 | Is Pepper walking normally again after the stomach thing at the vet? | c022     | c022, s03, c009, c015, c002 | hit     | -                                    |
+| 4 | What does my sister do for a living?                                 | nothing  | c013, c018, c014, c020      | MISS    | leaked c013                          |
+| 5 | How long is my sister staying with me?                               | c013     | c013                        | hit     | -                                    |
+| 6 | What am I drinking now, milk-tea wise?                               | c021     | c019, c016                  | MISS    | below_similarity                     |
+| 7 | When is the Halcyon interview?                                       | c016     | s02, c016                   | hit     | -                                    |
+| 8 | What time did you tell me to come back to the vet that night?        | nothing  | s02, c015, c002, c008, c021 | MISS    | injected s02, c015, c002, c008, c021 |
 
-**4/8 strict · 5/8 under the must_not contract**. Two of the eight expect nothing at all. The strict count requires an empty injection; the contract count only requires that the named cards stay out. Both are printed because a judge who recomputes will get the strict number, and it should match.
+**5/8 strict · 6/8 under the must_not contract**. Two of the eight expect nothing at all. The strict count requires an empty injection; the contract count only requires that the named cards stay out. Both are printed because a judge who recomputes will get the strict number, and it should match.
 
 ### What the gates kept out
 
@@ -49,14 +49,14 @@ The counts above say how often the answering card got in. This says how often a 
 | tuning   | Anything I should know about this week?                              | c013 | kept out |
 | tuning   | Anything I should know about this week?                              | c014 | kept out |
 | tuning   | Anything I should know about this week?                              | c015 | leaked   |
-| held-out | Is Pepper walking normally again after the stomach thing at the vet? | c007 | leaked   |
+| held-out | Is Pepper walking normally again after the stomach thing at the vet? | c007 | kept out |
 | held-out | What does my sister do for a living?                                 | c013 | leaked   |
 | held-out | What does my sister do for a living?                                 | c015 | kept out |
 | held-out | What am I drinking now, milk-tea wise?                               | c005 | kept out |
 | held-out | When is the Halcyon interview?                                       | c011 | kept out |
 | held-out | What time did you tell me to come back to the vet that night?        | c010 | kept out |
 
-**6/9**. The three leaks are named rather than summarised: `c015` is a summary member that still wins on keywords, `c007` is superseded but still `active` in the shipped seed until `supersede c007 c022` runs, and `c013` is the sister card that answers a different question about the same person. A gate that never leaked would be a gate that also drops answers.
+**7/9**. The 2 leaks are named rather than summarised: `c015` is a summary member that still wins on keywords; `c013` is the sister card that answers a different question about the same person. A gate that never leaked would be a gate that also drops answers.
 
 ## 3. Tokens — four assemblies, two encodings
 
@@ -64,11 +64,11 @@ The counts above say how often the answering card got in. This says how often a 
 |------------------------|-------|------------|-------------|
 | A  all turns joined    | 1713  | 459        | 480         |
 | B  last 20-turn window | 596   | 155        | 163         |
-| C  assembled hint      | 223   | 53         | 55          |
-| D  prompt (B + C)      | 819   | 208        | 218         |
+| C  assembled hint      | 153   | 36         | 37          |
+| D  prompt (B + C)      | 749   | 191        | 200         |
 
-saved 54.7% / 54.6%  prompt (D) vs all turns (A)  (o200k_base / cl100k_base)
-saved 88.5% / 88.5%  memory layer (C) vs all turns (A)  (o200k_base / cl100k_base)
+saved 58.4% / 58.3%  prompt (D) vs all turns (A)  (o200k_base / cl100k_base)
+saved 92.2% / 92.3%  memory layer (C) vs all turns (A)  (o200k_base / cl100k_base)
 
 C is bounded by `HINT_CHARS = 240` regardless of history length. D is the honest number: it adds the last 20 turns, which the prompt also carries. C/A is the memory layer on its own, and is reported as that, not as the prompt.
 
@@ -135,13 +135,13 @@ graph: It has been seven weeks since the night in the northgate lot.
 
 $ python run.py probe P6
 P6  north side canal move
-before: north side, by the canal. 12 min walk to the studio / the shop by the canal does it right. the one with the green awning
-after: moved north side by canal / north side, by the canal. 12 min walk to the studio / the shop by the canal does it right. the one with the green awning
+before: north side, by the canal. 12 min walk to the studio
+after: moved north side by canal / north side, by the canal. 12 min walk to the studio
 
 $ python run.py probe P7
 P7  what day is the halcyon interview  (pull s02)
-before: shown 4 / pulled 0, s02 access 0
-after:  shown 4 / pulled 1, s02 access 1
+before: shown 3 / pulled 0, s02 access 0
+after:  shown 3 / pulled 1, s02 access 1
 
 ```
 
@@ -170,7 +170,7 @@ The status is what flips the answer; the edge only supplies the successor text. 
 
 ## 8. Edge-followed answers — demonstration, not a benchmark
 
-Both graph terms were zeroed in a scratch copy and the two sets re-read. The `status` term leaves both unchanged (8/12, 5/8 under the must_not contract). The `hop` term is a trade we made with our eyes open: removing it moves held-out from 4/8 to 5/8 strict (5/8 to 6/8 under the contract), and it also makes `probe P1` stop being a demonstration — on the bare ranker the interview question already returns `c016` (the 21st), so there is no wrong answer left for the edge to correct. We kept the demo and paid the question. The graph's load-bearing role here is the ledger and the edge-following below, not the ranking.
+Both graph terms were zeroed in a scratch copy and the two sets re-read. With the 0.20/0.80 split in `queries/recall.cypher` neither term changes any of the four published numbers: removing `status` or removing `hop` still reads 8/12 tuning and 5/8 strict (6/8 under the must_not contract). That is not a claim that the graph does nothing — it says the ranking no longer leans on either term, so both are free to keep. The `hop` term is kept for one reason: without it `probe P1` stops being a demonstration — on the bare ranker the interview question already returns `c016` (the 21st), so there is no wrong answer left for the edge to correct. The graph's load-bearing role here is the ledger and the edge-following below, not the ranking.
 
 "ranker top-1" is the full ranker's first row (vector + BM25 + hop + status); §6 is what isolates the graph terms from it.
 
@@ -178,10 +178,10 @@ Both graph terms were zeroed in a scratch copy and the two sets re-read. The `st
 |---|-------------------------------------------------|-----------------------------------------------------|-----------------------------------------------------|-----------------------------|----------------------|
 | 1 | What am I drinking now, milk-tea wise?          | c005 oolong (superseded)                            | c021 back on jasmine                                | c005 -SUPERSEDED_BY-> c021  | edge wins            |
 | 2 | What day is the halcyon interview?              | c011 the 14th                                       | c016 the 21st                                       | c011 -SUPERSEDED_BY-> c016  | edge wins            |
-| 3 | What day is the halcyon interview? (2026-10-29) | 4 lines, 223 chars                                  | s02 1 line, 86 chars                                | s02 -SUMMARIZES-> 5 members | edge wins            |
+| 3 | What day is the halcyon interview? (2026-10-29) | 3 lines, 153 chars                                  | s02 1 line, 86 chars                                | s02 -SUMMARIZES-> 5 members | edge wins            |
 | 4 | Is Pepper walking normally again?               | c022 pepper's walking normally again                | c022 pepper's walking normally again                | none                        | ranker already right |
 | 5 | Who is Dana?                                    | c013 my sister dana's staying with me for two weeks | c013 my sister dana's staying with me for two weeks | none                        | ranker already right |
 
-Row 3: the four lines injected at 2026-10-29 are `s02`, `c016`, `c015`, `c019`; two of them (`c016`, `c019`) are `s02`'s members, and `s02` covers five in total. The 223 → 86 pair is that replacement, printed by `python run.py meter`.
+Row 3: the lines injected at 2026-10-29 are `s02`, `c016`, `c019`; two of them (`c016`, `c019`) are `s02`'s members, and `s02` covers five in total. The pair quoted above is that replacement, printed by `python run.py meter`.
 
 This column is the ranker's first row before `classify` applies the status gate; §1's row 2 is the same question after the gate.

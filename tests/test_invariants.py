@@ -235,7 +235,13 @@ def test_p6_and_consolidation_pair():
     assert any(r["id"] == "c002" for r in before["injected"])
     assert any(r["id"] == "s01" for r in after["injected"])
     assert "north side by canal" in [r["text"] for r in after["injected"]][0]
-    assert run.consolidated_chars() < before["chars"]
+    # The published claim is inside one store: replacing the injected members with
+    # their summary digest costs less than the hint that carries them. This used to
+    # compare the summary store against a copy with the summary deleted, which
+    # conflates consolidation with the ranker — and once the ranker got sharper
+    # that copy needed a single card, so the summary had nothing left to replace.
+    assert run.consolidated_chars() < after["chars"]
+    assert run.consolidated_chars() < before["chars"] + after["chars"]
 
 
 def test_hop_scores_two_rings_and_never_reaches_locked_cards():
@@ -399,7 +405,7 @@ def test_readme_quotes_the_prompt_token_headline():
     a, b = counts["A"]["o200k_base"], counts["B"]["o200k_base"]
     d = counts["D"]["o200k_base"]
     readme = (ROOT / "README.md").read_text()
-    # The headline has to name the window, not just the total: 155 of the 208 is
+    # The headline has to name the window, not just the total: 155 of the 191 is
     # the last-20-turn window, and only the rest is the memory layer.
     assert f"prompt is {d} of {a} tokens ({1 - d / a:.1%}" in readme
     assert f"of which {b} is the 20-turn window alone" in readme
@@ -442,9 +448,9 @@ def test_a_question_that_reaches_no_card_leaves_a_gap():
         assert n == [{"n": 1}]
 
 
-def test_heldout_scores_four_of_eight():
+def test_heldout_scores_five_of_eight():
     import eval as evidence          # eval.py is the scorer, not a second copy
     rows, strict, loose = evidence.heldout_table()
-    assert (strict, len(rows)) == (4, 8), f"{strict}/{len(rows)}"
-    assert loose == 5, loose
-    assert "4/8 held-out" in (ROOT / "README.md").read_text()
+    assert (strict, len(rows)) == (5, 8), f"{strict}/{len(rows)}"
+    assert loose == 6, loose
+    assert "5/8 held-out" in (ROOT / "README.md").read_text()

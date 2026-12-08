@@ -28,5 +28,5 @@ def test_corpus_score_matches_the_published_doc():
     corpus_eval.ensure_store()
     results = corpus_eval.score()
     assert len(results) == 30
-    assert sum(r["hit"] for r in results) == 16
-    assert "16/30" in (ROOT / "docs" / "CORPUS.md").read_text()
+    assert sum(r["hit"] for r in results) == 18
+    assert "18/30" in (ROOT / "docs" / "CORPUS.md").read_text()

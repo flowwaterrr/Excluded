@@ -431,14 +431,27 @@ def main() -> None:
     blocked_rows = blocked_table()
     kept_out = sum(1 for row in blocked_rows if row[3] == "kept out")
     doc.extend(table(["set", "question", "card", "result"], blocked_rows))
+    leaked = [row[2] for row in blocked_rows if row[3] == "leaked"]
+    notes = {
+        "c015": "a summary member that still wins on keywords",
+        "c007": "superseded but still `active` in the shipped seed until "
+                "`supersede c007 c022` runs",
+        "c013": "the sister card that answers a different question about the same person",
+    }
+    if leaked:
+        named = "; ".join(f"`{c}` is {notes.get(c, 'explained by its EXCLUDED reason')}"
+                          for c in leaked)
+        leak_line = (f"**{kept_out}/{len(blocked_rows)}**. The {len(leaked)} leak"
+                     f"{'' if len(leaked) == 1 else 's'} "
+                     f"{'is' if len(leaked) == 1 else 'are'} named rather than "
+                     f"summarised: {named}. A gate that never leaked would be a gate "
+                     f"that also drops answers.")
+    else:
+        leak_line = (f"**{kept_out}/{len(blocked_rows)}**. Nothing leaked on this run; "
+                     f"the gates are not tuned to keep it that way.")
     doc += [
         "",
-        f"**{kept_out}/{len(blocked_rows)}**. The three leaks are named rather than "
-        "summarised: `c015` is a summary member that still wins on keywords, "
-        "`c007` is superseded but still `active` in the shipped seed until "
-        "`supersede c007 c022` runs, and `c013` is the sister card that answers a "
-        "different question about the same person. A gate that never leaked would "
-        "be a gate that also drops answers.",
+        leak_line,
         "",
         "## 3. Tokens — four assemblies, two encodings",
         "",
@@ -500,15 +513,16 @@ def main() -> None:
         "## 8. Edge-followed answers — demonstration, not a benchmark",
         "",
         "Both graph terms were zeroed in a scratch copy and the two sets re-read. "
-        "The `status` term leaves both unchanged (8/12, 5/8 under the must_not "
-        "contract). The `hop` term is a "
-        "trade we made with our eyes open: removing it moves held-out from 4/8 to "
-        "5/8 strict (5/8 to 6/8 under the contract), and it also makes "
-        "`probe P1` stop being a demonstration — on the bare "
-        "ranker the interview question already returns `c016` (the 21st), so there "
-        "is no wrong answer left for the edge to correct. We kept the demo and paid "
-        "the question. The graph's load-bearing role here is the ledger and the "
-        "edge-following below, not the ranking.",
+        "With the 0.20/0.80 split in `queries/recall.cypher` neither term changes "
+        "any of the four published numbers: removing `status` or removing `hop` "
+        "still reads 8/12 tuning and 5/8 strict (6/8 under the must_not contract). "
+        "That is not a claim that the graph does nothing — it says the ranking no "
+        "longer leans on either term, so both are free to keep. The `hop` term is "
+        "kept for one reason: without it `probe P1` stops being a demonstration — "
+        "on the bare ranker the interview question already returns `c016` (the "
+        "21st), so there is no wrong answer left for the edge to correct. The "
+        "graph's load-bearing role here is the ledger and the edge-following "
+        "below, not the ranking.",
         "",
         '"ranker top-1" is the full ranker\'s first row (vector + BM25 + hop + '
         "status); §6 is what isolates the graph terms from it.",
@@ -518,9 +532,9 @@ def main() -> None:
                       "edge", "verdict"], edge_rows()))
     doc += [
         "",
-        "Row 3: the four lines injected at 2026-10-29 are `s02`, `c016`, `c015`, "
-        "`c019`; two of them (`c016`, `c019`) are `s02`'s members, and `s02` covers "
-        "five in total. The 223 → 86 pair is that replacement, printed by "
+        "Row 3: the lines injected at 2026-10-29 are `s02`, `c016`, `c019`; two of "
+        "them (`c016`, `c019`) are `s02`'s members, and `s02` covers five in total. "
+        "The pair quoted above is that replacement, printed by "
         "`python run.py meter`.",
         "",
         "This column is the ranker's first row before `classify` applies the "

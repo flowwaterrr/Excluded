@@ -19,48 +19,57 @@ the graph helps. That is what `store/memory.rl` and `docs/EVIDENCE.md` are for.
 
 | #  | question                                          | gold turn        | injected                                       | evidence       |
 |----|---------------------------------------------------|------------------|------------------------------------------------|----------------|
-| 1  | what's the dog's name?                            | t005             | c002, c097, c043, c170, c088, c102, c105       | MISS           |
-| 2  | what pet did the girl on the old floor keep?      | t013             | c007, c069, c169, c060, c141, c005             | hit t013       |
-| 3  | who did she meet at the court?                    | t041             | c021, c162, c009, c044, c137, c179             | hit t041       |
+| 1  | what's the dog's name?                            | t005             | c002, c097, c090, c019, c136, c088, c043, c070 | MISS           |
+| 2  | what pet did the girl on the old floor keep?      | t013             | c007, c093, c069, c060, c005, c169             | hit t013       |
+| 3  | who did she meet at the court?                    | t041             | c021, c044, c009, c162, c069, c179             | hit t041       |
 | 4  | what shift did she work at the convenience store? | t011             | c006, c030, c108, c009, c044                   | hit t011       |
-| 5  | how much was the first second-hand bike?          | t049             | c081, c025, c035, c036, c050, c029, c184       | hit t049       |
-| 6  | what's the new roommate's fish called?            | t191             | c074, c170, c095, c153, c088                   | hit t191       |
-| 7  | who's Rey at the hospital?                        | t227, t229       | c170, c157, c180, c113, c001                   | hit t227       |
-| 8  | why did she buy earmuffs for the dog?             | t099             | c009, c105, c069, c162, c169, c033             | MISS           |
-| 9  | what did Kai do after quitting?                   | t181             | c090, c186, c070, c118, c056, c046, c032       | hit t181       |
-| 10 | how many meals a day does the dog get now?        | t103             | c142, c051, c068, c180, c097                   | hit t103       |
-| 11 | which vet does she go to now?                     | t101             | c050, c162, c167, c061, c174, c126, c072       | hit t101       |
-| 12 | what's the rent on the new place?                 | t085             | c050, c111, c187, c140, c141                   | MISS           |
-| 13 | how does she get to the hospital now?             | t083             | c180, c008, c126, c047, c061                   | MISS           |
-| 14 | what's the coffee shop hourly wage now?           | t141             | c030, c091, c170, c150, c043                   | MISS           |
-| 15 | when is the exam now?                             | t145             | c116, c013, c061, c173, c119                   | MISS           |
-| 16 | who's her senior in emergency now?                | t161             | c080, c077, c177, c029, c002                   | hit t161       |
-| 17 | how does the dog react to thunder now?            | t209             | c104, c063, c126, c064, c068                   | hit t209       |
+| 5  | how much was the first second-hand bike?          | t049             | c081, c025, c035, c036, c029, c011, c050       | hit t049       |
+| 6  | what's the new roommate's fish called?            | t191             | c074, c095, c153, c170                         | hit t191       |
+| 7  | who's Rey at the hospital?                        | t227, t229       | c170, c113, c157, c001, c138                   | hit t227       |
+| 8  | why did she buy earmuffs for the dog?             | t099             | c009, c105, c069, c064, c162                   | MISS           |
+| 9  | what did Kai do after quitting?                   | t181             | c090, c070, c186, c118, c056, c046             | hit t181       |
+| 10 | how many meals a day does the dog get now?        | t103             | c013, c142, c051, c120, c097                   | hit t103       |
+| 11 | which vet does she go to now?                     | t101             | c050, c162, c061, c126, c167, c174, c072       | hit t101       |
+| 12 | what's the rent on the new place?                 | t085             | c050, c111, c140, c187, c008, c040             | MISS           |
+| 13 | how does she get to the hospital now?             | t083             | c180, c126, c047, c008, c061                   | MISS           |
+| 14 | what's the coffee shop hourly wage now?           | t141             | c030, c091, c148, c150, c043                   | MISS           |
+| 15 | when is the exam now?                             | t145             | c116, c092, c013, c061, c072, c119, c100       | hit t145       |
+| 16 | who's her senior in emergency now?                | t161             | c080, c077, c002, c177, c061                   | hit t161       |
+| 17 | how does the dog react to thunder now?            | t209             | c104, c063, c126, c068, c064                   | hit t209       |
 | 18 | who got her the coffee shop job?                  | t041, t043, t061 | c030, c150, c045, c022                         | hit t043, t061 |
-| 19 | what life change went with switching vets?        | t081, t101       | c136, c039, c040, c098, c085, c090, c031, c065 | hit t081       |
-| 20 | who's her night partner now?                      | t121, t123       | c061, c033, c131, c091, c080                   | hit t123       |
-| 21 | why does she only work weekends at the shop?      | t143, t145       | c123, c163, c185, c162                         | MISS           |
-| 22 | who did Jude take over from?                      | t181, t183       | c056, c036, c102, c184, c029, c057             | MISS           |
-| 23 | why did the dog walks move to the beach?          | t117, t127       | c063, c009, c184, c166                         | hit t127       |
-| 24 | how much faster is the trip now than the old bus? | t029, t083       | c041, c106, c023, c008, c006                   | hit t083       |
-| 25 | who became her roommate after Tori left?          | t147, t149       | c117, c035, c083, c026, c186, c128, c118       | MISS           |
-| 26 | what breed is the dog?                            | nothing          | c058, c063, c097, c173                         | MISS           |
-| 27 | which floor is the new flat on?                   | nothing          | c007, c141, c140, c173, c159                   | MISS           |
-| 28 | what's the full name of the hospital?             | nothing          | c180, c106, c170, c041, c001, c085             | MISS           |
-| 29 | what's the coffee shop called?                    | nothing          | c170, c030, c045, c065                         | MISS           |
-| 30 | where does her family live?                       | nothing          | c174, c187, c096, c117, c079                   | MISS           |
+| 19 | what life change went with switching vets?        | t081, t101       | c136, c039, c040, c098, c085, c090, c031, c149 | hit t081       |
+| 20 | who's her night partner now?                      | t121, t123       | c061, c033, c080, c091                         | hit t123       |
+| 21 | why does she only work weekends at the shop?      | t143, t145       | c123, c163, c162, c071                         | hit t143       |
+| 22 | who did Jude take over from?                      | t181, t183       | c056, c036, c102, c009, c184                   | MISS           |
+| 23 | why did the dog walks move to the beach?          | t117, t127       | c063, c009, c142, c121, c169                   | hit t127       |
+| 24 | how much faster is the trip now than the old bus? | t029, t083       | c041, c106, c023, c006, c008                   | hit t083       |
+| 25 | who became her roommate after Tori left?          | t147, t149       | c117, c035, c026, c083, c186, c118, c128       | MISS           |
+| 26 | what breed is the dog?                            | nothing          | c013, c063, c058, c097, c119, c041             | MISS           |
+| 27 | which floor is the new flat on?                   | nothing          | c007, c141, c140, c117, c050, c159, c041       | MISS           |
+| 28 | what's the full name of the hospital?             | nothing          | c106, c180, c041, c170, c019, c090             | MISS           |
+| 29 | what's the coffee shop called?                    | nothing          | c030, c170, c045, c065, c090                   | MISS           |
+| 30 | where does her family live?                       | nothing          | c096, c187, c174, c117, c073                   | MISS           |
 
-**16/30** evidence · **16/25** on the answerable questions · **0/5** on the questions that must return nothing.
+**18/30** evidence · **18/25** on the answerable questions · **0/5** on the questions that must return nothing.
 
 ## What this set shows
 
-At 199 cards the honest-empty path cannot fire. Every one of the 5 unanswerable questions still injected 4–6 cards. On the 25-card demo store the same gate returns nothing for a word that is absent from the corpus; at 199 cards something is always close enough. The gate was not tuned to fix this, and no number here is a target.
+At 199 cards the honest-empty path cannot fire. Every one of the 5 unanswerable questions still injected 5–7 cards. On the 25-card demo store the same gate returns nothing for a word that is absent from the corpus; at 199 cards something is always close enough. The gate was not tuned to fix this, and no number here is a target.
 
 ## Why a threshold cannot fix this
 
-The top relevance among the injected cards runs 0.71–0.85 on the 5 unanswerable questions and 0.67–0.84 on the 25 answerable ones. The first range sits inside the second: no cut keeps every answerable question and drops every unanswerable one. Both obvious knobs were measured on a scratch copy. Deleting the `rank <= TOP_N` bypass changes nothing. Raising `RELEVANCE_FLOOR` does nothing at 0.55, costs the corpus three answers at 0.65 (13/30) while the unanswerable set is still 0/5, and only starts returning nothing at 0.75 — where it returns nothing for three of the five, and the demo set has already fallen from 8/12 to 4/12. The gate is not the bug. Deciding "nothing here answers this" needs something that reads the cards, and this project has no model in it, by design.
+The top relevance among the injected cards runs 0.80–0.96 on the 5 unanswerable questions and 0.77–0.95 on the 25 answerable ones. The first range sits inside the second: no cut keeps every answerable question and drops every unanswerable one. Both obvious knobs were measured on a scratch copy. Deleting the `rank <= TOP_N` bypass changes nothing. Raising `RELEVANCE_FLOOR` costs answerable questions without ever reaching the unanswerable set:
 
-The 25 answerable questions are evidence retrieval, not answer matching: three misses still injected a card that carries the answer (`rent's 6800 but there's a lift` for a question whose gold turn is a different sentence about the same rent). The metric counts the sentence the corpus points at, which is the stricter reading.
+| RELEVANCE_FLOOR | answerable | must return nothing |
+|-----------------|------------|---------------------|
+| 0.35            | 18/25      | 0/5                 |
+| 0.55            | 16/25      | 0/5                 |
+| 0.65            | 13/25      | 0/5                 |
+| 0.75            | 12/25      | 0/5                 |
+
+The gate is not the bug. Deciding "nothing here answers this" needs something that reads the cards, and this project has no model in it, by design.
+
+The 25 answerable questions are evidence retrieval, not answer matching: several misses still injected a card that carries the answer (`rent's 6800 but there's a lift` for a question whose gold turn is a different sentence about the same rent). The metric counts the sentence the corpus points at, which is the stricter reading.
 
 ## Token cost — 52 turns vs 400 turns
 
@@ -70,15 +79,7 @@ A all turns · B last-20 window · C assembled hint · D prompt (B + C), tokeniz
 |------------------------|----------|-----------|-----------|------------|
 | A  all turns joined    | 1713     | 459       | 16388     | 4084       |
 | B  last 20-turn window | 596      | 155       | 818       | 200        |
-| C  assembled hint      | 223      | 53        | 224       | 55         |
-| D  prompt (B + C)      | 819      | 208       | 1042      | 255        |
+| C  assembled hint      | 153      | 36        | 224       | 56         |
+| D  prompt (B + C)      | 749      | 191       | 1042      | 256        |
 
-prompt (D) vs all turns (A): 54.7% saved at 52 turns, 93.8% at 400 turns. The
-window cost stays fixed while the history grows; the memory layer is what scales.
-
-Read the 400-turn column beside the retrieval score, not on its own: that corpus
-answers **16/25** of the questions that have an answer and **0/5** of the ones
-that do not. The saving is real, and it is bounded by `HINT_CHARS = 240` rather
-than produced by retrieval quality — the memory layer is cheap because it has a
-hard character cap, and the accuracy that cap buys is the 16/25 in §2. A saving
-quoted without the score beside it would be a saving on the wrong axis.
+prompt (D) vs all turns (A): 58.4% saved at 52 turns, 93.7% at 400 turns. The window cost stays fixed while the history grows; the memory layer is what scales.

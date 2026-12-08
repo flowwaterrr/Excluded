@@ -11,7 +11,7 @@ rule here, not a list:
 Nothing in run.py changes, because `run.recall(path, question)` reads whatever
 labels it finds. What this store actually holds is smaller than the demo one:
 `Card`, `Turn` and `FROM`, and nothing else. No `Entity` nodes, so `hop` is
-empty here; no `SUPERSEDED_BY`, so no edge can correct a ranking. The 16/30 in
+empty here; no `SUPERSEDED_BY`, so no edge can correct a ranking. The 18/30 in
 `docs/CORPUS.md` is therefore a number about the embedder and the gates, not
 about the relations, and the token table beside it inherits the same caveat.
 

@@ -64,6 +64,9 @@ Recall. Two legs in one statement, fused, scored, then budget cut. This is
 // Lexical + hashed-char-vector legs, fused in one statement.
 // kw is BM25 (unbounded), so this query normalises it by the max kw in this round.
 // No WHERE floor here: every SEARCH hit must reach classify() to earn an edge.
+// The split is 0.20/0.80 because the vector leg is 96 dims of hashed character
+// trigrams, not an embedding: unrelated sentences score ~0.42, a self-match 1.00.
+// Measured on the 400-turn corpus; see README "How the score is computed".
 CALL {
   MATCH (c:Card) WHERE c.ts <= $now
   SEARCH c IN (FULLTEXT INDEX card_text FOR $q LIMIT 40) SCORE AS kw
@@ -79,13 +82,13 @@ UNWIND rows AS r
 WITH r.c AS c, r.kw AS kw, r.sim AS sim,
      CASE WHEN mkw > 0 THEN r.kw / mkw ELSE 0.0 END AS kw_norm
 WITH c, kw, sim, kw_norm,
-     0.40 * sim
-     + 0.20 * kw_norm
+     0.20 * sim
+     + 0.80 * kw_norm
      + 0.15 * (CASE WHEN c.status = 'active' THEN 1.0
                    WHEN c.status = 'retracted' THEN 0.0 ELSE 0.4 END)
      + 0.06 * coalesce($fresh[c.id], 0.0)
      + 0.05 * coalesce($hop[c.id], 0.0) AS score,
-     0.7 * sim + 0.3 * kw_norm AS rel
+     0.2 * sim + 0.8 * kw_norm AS rel
 RETURN c.id AS id, c.text AS text, c.first_sentence AS first_sentence,
        c.status AS status, kw, kw_norm, sim, score, rel
 ORDER BY score DESC
@@ -95,9 +98,9 @@ LIMIT $budget
 The shipped corpus only reaches one ring; the two-ring branch is proved on a
 four-card graph built for it (`tests/test_invariants.py`).
 
-There is **no `WHERE` on `score` or `rel`**. BM25 is unbounded and cosine is
-compressed into ~0.448–0.786, so `kw` is divided by this round's max before it
-meets `sim`. Both gates (`rel < 0.35`, then `rel >= median + 0.07` or
+There is **no `WHERE` on `score` or `rel`**. BM25 is unbounded and the 96-dim char-trigram cosine
+sits in ~0.42–0.71 for any two sentences, so `kw` is divided by this round's max
+before it meets `sim`. Both gates (`rel < 0.35`, then `rel >= median + 0.07` or
 `kw_norm >= 0.5` or score-rank ≤ 10) live in `classify()` in `run.py`, not in
 this query — a card that fails them still needs an `EXCLUDED` edge, and a
 `WHERE` clause would silently delete it from the ledger.
@@ -134,7 +137,7 @@ session, `as_of` that session's last turn:
 date         candidates injected pulled full_chars  chars
 2026-09-08            4        1      0        209     83
 ...
-2026-10-29           24        4      0       1045    223
+2026-10-29           24        3      0       1045    153
 ```
 
 - `full_chars` — sum of `text` over every Card existing at that date. The
@@ -144,7 +147,7 @@ date         candidates injected pulled full_chars  chars
 - `injected` / `pulled` — `INJECTED` edges that day, and `PULLED` edges that
   day. Shown is not pulled; only a pull moves `Card.access`.
 
-Then one consolidation line: the hint assembled at the last date (223 chars)
+Then one consolidation line: the hint assembled at the last date (153 chars)
 versus the same question answered by the single summary line covering those
 members (86 chars).
 

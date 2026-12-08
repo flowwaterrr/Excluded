@@ -64,6 +64,37 @@ def table(rows: list[list[str]], header: list[str]) -> list[str]:
            [line(r) for r in rows]
 
 
+def floor_sweep() -> list[list[str]]:
+    """RELEVANCE_FLOOR raised in-process: what each setting buys and costs."""
+    questions = json.loads(QUESTIONS.read_text())
+    turns = [t for s in json.loads(CORPUS.read_text())["sessions"] for t in s["turns"]]
+    as_of = turns[-1]["ts"]
+    original = run.RELEVANCE_FLOOR
+    db = run.open_store(STORE, read_only=True)
+    out = []
+    try:
+        for floor in (0.35, 0.55, 0.65, 0.75):
+            run.RELEVANCE_FLOOR = floor
+            hits = kept_empty = 0
+            for case in questions:
+                result = run.recall(STORE, case["question"], as_of=as_of, write=False)
+                injected = [c["id"] for c in result["injected"]]
+                gold = set(case["supporting_turn_ids"])
+                if not gold:
+                    kept_empty += not injected
+                    continue
+                got = {dict(r)["turn"] for r in db.execute(
+                    "MATCH (c:Card) WHERE c.id IN $ids RETURN c.turn AS turn",
+                    {"ids": injected})}
+                hits += bool(got & gold)
+            out.append([f"{floor:.2f}", f"{hits}/{sum(1 for q in questions if q['supporting_turn_ids'])}",
+                        f"{kept_empty}/{sum(1 for q in questions if not q['supporting_turn_ids'])}"])
+    finally:
+        run.RELEVANCE_FLOOR = original
+        db.close()
+    return out
+
+
 def token_blocks() -> tuple[dict, dict]:
     """The same four assemblies run.token_counts() uses, on the 400-turn corpus."""
     turns = [t for s in json.loads(CORPUS.read_text())["sessions"] for t in s["turns"]]
@@ -140,13 +171,16 @@ def main() -> None:
         f"on the {len(answerable)} answerable ones. The first range sits inside the second: no cut "
         "keeps every answerable question and drops every unanswerable one. Both obvious knobs were "
         "measured on a scratch copy. Deleting the `rank <= TOP_N` bypass changes nothing. Raising "
-        "`RELEVANCE_FLOOR` does nothing at 0.55, costs the corpus three answers at 0.65 (13/30) "
-        "while the unanswerable set is still 0/5, and only starts returning nothing at 0.75 — "
-        "where it returns nothing for three of the five, and the demo set has already fallen from "
-        "8/12 to 4/12. The gate is not the bug. Deciding \"nothing here answers this\" needs "
+        "`RELEVANCE_FLOOR` costs answerable questions without ever reaching the unanswerable set:",
+        "",
+    ]
+    doc += table(floor_sweep(), ["RELEVANCE_FLOOR", "answerable", "must return nothing"])
+    doc += [
+        "",
+        "The gate is not the bug. Deciding \"nothing here answers this\" needs "
         "something that reads the cards, and this project has no model in it, by design.",
         "",
-        "The 25 answerable questions are evidence retrieval, not answer matching: three misses "
+        "The 25 answerable questions are evidence retrieval, not answer matching: several misses "
         "still injected a card that carries the answer (`rent's 6800 but there's a lift` for a "
         "question whose gold turn is a different sentence about the same rent). The metric "
         "counts the sentence the corpus points at, which is the stricter reading.",

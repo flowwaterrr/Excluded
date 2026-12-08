@@ -29,10 +29,10 @@ different questions**, and the same edge throws it out both times:
 
 | question | `c011` rel | what happens next |
 |---|---:|---|
-| what day is the halcyon interview | 0.850 | `SUPERSEDED_BY` → `c016`, **the 21st**: the edge corrects the answer |
-| what is the airline refund policy on mars | 0.751 | `SUPERSEDED_BY`, no successor to offer: the edge removes a wrong answer, and six unrelated cards take its place |
+| what day is the halcyon interview | 0.957 | `SUPERSEDED_BY` → `c016`, **the 21st**: the edge corrects the answer |
+| what is the airline refund policy on mars | 0.929 | `SUPERSEDED_BY`, no successor to offer: the edge removes a wrong answer, and six unrelated cards take its place |
 
-A text score cannot separate 0.850 from 0.751 — both are "this card is about the
+A text score cannot separate 0.957 from 0.929 — both are "this card is about the
 question", and both are wrong for a different reason. The edge separates them
 correctly in one case and honestly fails in the other.
 
@@ -345,9 +345,9 @@ write/read with both file hashes, P1–P7 verbatim, an ablation of the
 `c005 → c021` relation, and a `Not covered yet` section that names what does not
 work. §8 is a five-row edge-followed demonstration, not a benchmark: with the
 0.20/0.80 split neither the `status` term nor the `hop` term moves any of the
-four published numbers, so both are free to keep, and the `hop` term is what
-makes `probe P1` a demonstration. The table shows what the graph does that the
-ranker does not.
+four published numbers, and `probe P1` keeps its 14th → 21st contrast with
+either term zeroed — the contrast comes from `SUPERSEDED_BY`, not from the
+ranking. The table shows what the graph does that the ranker does not.
 
 ## Measured numbers
 

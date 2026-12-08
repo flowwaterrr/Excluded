@@ -4,7 +4,7 @@
 
 Builds store/corpus.rl with seed/load_corpus.py if it is not there, runs every
 question through the same `run.recall` the demo uses, and writes docs/CORPUS.md.
-The store is not committed: 900 KB of binary that one command rebuilds.
+The store is committed: 900 KB of binary that one command rebuilds.
 
 Ground truth is the corpus's own: a question is answered when an injected card
 came FROM one of its `supporting_turn_ids`. Questions with no supporting turns
@@ -72,9 +72,9 @@ OFFTOPIC = [
 def offtopic_block() -> list[list[str]]:
     """The easy kind of unanswerable: the store has never seen these words.
 
-    The five in the set above are the hard kind — the entity is there and only
-    the attribute is missing. If the store cannot refuse these, it cannot refuse
-    anything, and the five are a boundary rather than a bug.
+    The five in `eval/questions.json` are the hard kind — the entity is there
+    and only the attribute is missing. If the store cannot refuse these, it
+    cannot refuse anything, and the five are a boundary rather than a bug.
     """
     turns = [t for s in json.loads(CORPUS.read_text())["sessions"] for t in s["turns"]]
     as_of = turns[-1]["ts"]

@@ -523,12 +523,10 @@ def main() -> None:
         "any of the four published numbers: removing `status` or removing `hop` "
         "still reads 8/12 tuning and 5/8 strict (6/8 under the must_not contract). "
         "That is not a claim that the graph does nothing — it says the ranking no "
-        "longer leans on either term, so both are free to keep. The `hop` term is "
-        "kept for one reason: without it `probe P1` stops being a demonstration — "
-        "on the bare ranker the interview question already returns `c016` (the "
-        "21st), so there is no wrong answer left for the edge to correct. The "
-        "graph's load-bearing role here is the ledger and the edge-following "
-        "below, not the ranking.",
+        "longer leans on either term. `probe P1` keeps the same 14th → 21st "
+        "contrast with either term zeroed, so the demonstration comes from "
+        "`SUPERSEDED_BY`, not from the weight. The graph's load-bearing role here "
+        "is the ledger and the edge-following below, not the ranking.",
         "",
         '"ranker top-1" is the full ranker\'s first row (vector + BM25 + hop + '
         "status); §6 is what isolates the graph terms from it.",

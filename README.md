@@ -20,7 +20,7 @@ graph LR
 `EXCLUDED {reason}`——**这条边是这个项目存在的理由**，也是相似度搜索给不出的表。
 `SUPERSEDED_BY` 和 `retracted` 是记忆的两条退场路径，`Gap` 记下答不上的问题。
 
-**8/12 tuning · 4/8 held-out (strict) · 5/8 must_not · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, ten in code**
+**8/12 tuning · 4/8 held-out (strict) · 5/8 must_not · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, eleven in code**
 
 208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
 layer alone is 53 of those 459 tokens (11.5%) — 88.5% smaller than the raw turns
@@ -273,7 +273,8 @@ repo answers:
   One `.rl` file per store, Cypher through the `relate` CLI and the `relate-db`
   Python wheel, `FULLTEXT` and `VECTOR` indexes, no server and no account.
 - **Third-party:** `tiktoken` for real token counts, `pytest` for the tests.
-  Nothing else: no LLM API, no embedding service, no network call at runtime.
+  Nothing else: no LLM API, no embedding service, no network call after the
+  one-time vocabulary download.
 - **AI:** both corpora are synthetic — written, not captured from a real
   conversation; the second one is in the author's own speaking style, with the
   assistant side kept only as context. The code was written with an AI coding
@@ -302,8 +303,9 @@ answered, and every question's candidates are fully accounted for. The three
 held-out misses are honest: a superseded card that is still `active` in the seed
 (`c007 → c022` is a runtime write), a question whose answer is not in the corpus
 at all, and one lexical miss (`below_similarity`). Run
-`python run.py supersede c007 c022 --store /tmp/try.rl` first, then `python eval.py --store /tmp/try.rl`, and the held-out set is 6/8: the
-relation is written by the program, not seeded.
+`python run.py supersede c007 c022 --store /tmp/try.rl` first, then `python
+eval.py --store /tmp/try.rl`, and the held-out set is 5/8 strict, 6/8 under the
+contract: the relation is written by the program, not seeded.
 
 `docs/EVIDENCE.md` also carries the four token assemblies, a cross-process
 write/read with both file hashes, P1–P7 verbatim, an ablation of the

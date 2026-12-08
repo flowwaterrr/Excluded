@@ -73,4 +73,12 @@ A all turns · B last-20 window · C assembled hint · D prompt (B + C), tokeniz
 | C  assembled hint      | 223      | 53        | 224       | 55         |
 | D  prompt (B + C)      | 819      | 208       | 1042      | 255        |
 
-prompt (D) vs all turns (A): 54.7% saved at 52 turns, 93.8% at 400 turns. The window cost stays fixed while the history grows; the memory layer is what scales.
+prompt (D) vs all turns (A): 54.7% saved at 52 turns, 93.8% at 400 turns. The
+window cost stays fixed while the history grows; the memory layer is what scales.
+
+Read the 400-turn column beside the retrieval score, not on its own: that corpus
+answers **16/25** of the questions that have an answer and **0/5** of the ones
+that do not. The saving is real, and it is bounded by `HINT_CHARS = 240` rather
+than produced by retrieval quality — the memory layer is cheap because it has a
+hard character cap, and the accuracy that cap buys is the 16/25 in §2. A saving
+quoted without the score beside it would be a saving on the wrong axis.

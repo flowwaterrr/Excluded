@@ -13,7 +13,7 @@ One `.rl` file, directory mode: `store/memory.rl/`. Committed to the repo. `rela
 | `Turn` | `id, role, ts, text` | `conversation_history` |
 | `Card` | `id, text, first_sentence, status, ts, kind, access` | `memories` (status: `active` \| `superseded` \| `retracted` \| `locked` \| `demoted`; `kind`: `fact` \| `summary`) |
 | `Entity` | `id, name, kind` | `person` \| `animal` \| `place` \| `org` |
-| `Query` | `id, ts, raw, keywords, budget_chars` | new. nothing in lin111 stores this |
+| `Query` | `id, ts, raw, keywords, budget_chars` | new. a query is not a memory, so no upstream table holds one |
 | `Metric` | `id, ts, injected, excluded, chars, tokens` | new. one row per Query, written after injection |
 | `Gap` | `id, question, ts, reason` | new. one row per query that reached no card |
 
@@ -53,6 +53,7 @@ card/turn split, plus `retracted` for a card that was never true. One `if` each.
 | `superseded` | `memory_supersede` |
 | `locked_by_user` | `memory_pin` |
 | `stale_citation` | card text no longer inside source Turn text |
+| `retracted` | `Card.status = 'retracted'`: the value was never true |
 
 ## 3 queries
 
@@ -163,6 +164,18 @@ does not do.
 
 ## Cut
 
-No decay engine, no organizer, no health, no retraction, no unresolved, no MCP server, no embeddings model in-process, no cron. The hash vector for the `VECTOR INDEX` is 30 lines in `tools/hashvec.py` and needs no API key.
+No decay engine, no organizer, no health, no MCP server, no embeddings model
+in-process, no cron. Retraction and the unanswered list are in: `retract` sets
+`Card.status` and writes the ledger row, `recall` writes a `Gap` when nothing
+reaches the prompt. The hash vector for the `VECTOR INDEX` is 30 lines in `tools/hashvec.py` and needs no API key.
 
-`shortcut: 10 exclusion reasons, fixed set; add one only when the card/turn contract changes`
+`shortcut: 11 exclusion reasons, fixed set; add one only when the card/turn contract changes`
+
+`Gap` is narrow on purpose: it fires only when **no** card reaches the prompt.
+On the 25-card store that means a question with no lexical hit at all
+(`sparrow`). A question the corpus cannot answer still injects six cards when
+its words appear somewhere — `what is the airline refund policy on mars` puts
+`rel` 0.75 on its top card, higher than `who is dana` at 0.68 — so no threshold
+separates "found the wrong thing" from "found the right thing". Recording a
+question we could not answer is not the same as knowing which questions we
+cannot answer; `0/5` in `docs/CORPUS.md` is the price of that difference.

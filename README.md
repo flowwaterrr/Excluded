@@ -54,7 +54,7 @@ and a summary `SUMMARIZES` its members (so nine cards can be one line).
 - **Why:** a judge can inspect the graph without running anything, and a single
   file is the only bundle Relate v1.4.0 accepts at a path named `memory.rl` (a
   directory of that name is rejected).
-- **What the graph models:** five labels and seven edges.
+- **What the graph models:** six labels and eight edges.
 
 | label | props |
 |---|---|
@@ -63,12 +63,14 @@ and a summary `SUMMARIZES` its members (so nine cards can be one line).
 | `Entity` | `id, name, kind` — people, animals, places, orgs |
 | `Query` | `id, ts, raw, keywords, budget_chars` |
 | `Metric` | `id, ts, injected, excluded, chars, tokens` |
+| `Gap` | `id, question, ts, reason` — one row per query that reached no card |
 
 ```
 (:Card)-[:FROM]->(:Turn)                    (:Card)-[:MENTIONS]->(:Entity)
 (:Card)-[:SUPERSEDED_BY]->(:Card)           (:Card)-[:SUMMARIZES]->(:Card)
 (:Query)-[:INJECTED {rank, score, source}]->(:Card)
 (:Query)-[:EXCLUDED {reason}]->(:Card)      (:Query)-[:PULLED {rank}]->(:Card)
+(:Query)-[:UNANSWERED]->(:Gap)
 ```
 
 `INJECTED` means the card entered the prompt. `PULLED` means its detail was

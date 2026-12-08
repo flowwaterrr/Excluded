@@ -298,7 +298,6 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
             if not kept:
                 # Nothing reached the prompt. Record the question itself, so a
                 # question the graph could not answer leaves a row instead of
-                # leaving nothing. Mirrors the `unresolved` ledger in lin111.
                 g = db.execute("MATCH (g:Gap) RETURN count(g) AS n").single()["n"]
                 db.execute(
                     "CREATE (:Gap {id:$gid, question:$q, ts:$ts, reason:$reason})",

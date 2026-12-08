@@ -49,7 +49,9 @@ def score() -> list[dict]:
             gold = set(case["supporting_turn_ids"])
             hit = (not injected) if not gold else bool(got & gold)
             out.append({"question": case["question"], "gold": gold, "injected": injected,
-                        "got": got & gold, "hit": hit})
+                        "got": got & gold, "hit": hit,
+                        "max_rel": max((c["rel"] for c in result["injected"]),
+                                       default=0.0)})
     finally:
         db.close()
     return out
@@ -108,10 +110,24 @@ def main() -> None:
         f"At 199 cards the honest-empty path cannot fire. Every one of the "
         f"{len(empty)} unanswerable questions still injected "
         f"{min(len(r['injected']) for r in empty)}–{max(len(r['injected']) for r in empty)} "
-        "cards, because gate 2 keeps anything in the score top 10 and the 240-char budget then "
-        "trims it to a handful. On the 25-card demo store the same gate returns nothing for a "
-        "word that is absent from the corpus; at 199 cards something is always close enough. "
-        "The gate was not tuned to fix this, and no number here is a target.",
+        "cards. On the 25-card demo store the same gate returns nothing for a word that is "
+        "absent from the corpus; at 199 cards something is always close enough. The gate was "
+        "not tuned to fix this, and no number here is a target.",
+        "",
+        "## Why a threshold cannot fix this",
+        "",
+        f"The top relevance among the injected cards runs "
+        f"{min(r['max_rel'] for r in empty):.2f}–{max(r['max_rel'] for r in empty):.2f} on the "
+        f"{len(empty)} unanswerable questions and "
+        f"{min(r['max_rel'] for r in answerable):.2f}–{max(r['max_rel'] for r in answerable):.2f} "
+        f"on the {len(answerable)} answerable ones. The first range sits inside the second: no cut "
+        "keeps every answerable question and drops every unanswerable one. Both obvious knobs were "
+        "measured on a scratch copy. Deleting the `rank <= TOP_N` bypass changes nothing. Raising "
+        "`RELEVANCE_FLOOR` does nothing at 0.55, costs the corpus three answers at 0.65 (13/30) "
+        "while the unanswerable set is still 0/5, and only starts returning nothing at 0.75 — "
+        "where it returns nothing for three of the five, and the demo set has already fallen from "
+        "8/12 to 4/12. The gate is not the bug. Deciding \"nothing here answers this\" needs "
+        "something that reads the cards, and this project has no model in it, by design.",
         "",
         "The 25 answerable questions are evidence retrieval, not answer matching: three misses "
         "still injected a card that carries the answer (`rent's 6800 but there's a lift` for a "

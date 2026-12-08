@@ -373,9 +373,13 @@ def test_tokens_prints_four_assemblies(capsys):
 
 def test_readme_quotes_the_prompt_token_headline():
     _, counts = run.token_counts()
-    a, d = counts["A"]["o200k_base"], counts["D"]["o200k_base"]
-    headline = f"{a} → {d} tokens ({1 - d / a:.1%})"
-    assert headline in (ROOT / "README.md").read_text(), headline
+    a, b = counts["A"]["o200k_base"], counts["B"]["o200k_base"]
+    d = counts["D"]["o200k_base"]
+    readme = (ROOT / "README.md").read_text()
+    # The headline has to name the window, not just the total: 155 of the 208 is
+    # the last-20-turn window, and only the rest is the memory layer.
+    assert f"prompt is {d} of {a} tokens ({1 - d / a:.1%}" in readme
+    assert f"of which {b} is the 20-turn window alone" in readme
 
 
 def test_heldout_scores_five_of_eight():

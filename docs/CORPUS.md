@@ -54,6 +54,10 @@ the graph helps. That is what `store/memory.rl` and `docs/EVIDENCE.md` are for.
 
 ## What this set shows
 
-At 199 cards the honest-empty path cannot fire. Every one of the 5 unanswerable questions still injected 4–6 cards, because gate 2 keeps anything in the score top 10 and the 240-char budget then trims it to a handful. On the 25-card demo store the same gate returns nothing for a word that is absent from the corpus; at 199 cards something is always close enough. The gate was not tuned to fix this, and no number here is a target.
+At 199 cards the honest-empty path cannot fire. Every one of the 5 unanswerable questions still injected 4–6 cards. On the 25-card demo store the same gate returns nothing for a word that is absent from the corpus; at 199 cards something is always close enough. The gate was not tuned to fix this, and no number here is a target.
+
+## Why a threshold cannot fix this
+
+The top relevance among the injected cards runs 0.71–0.85 on the 5 unanswerable questions and 0.67–0.84 on the 25 answerable ones. The first range sits inside the second: no cut keeps every answerable question and drops every unanswerable one. Both obvious knobs were measured on a scratch copy. Deleting the `rank <= TOP_N` bypass changes nothing. Raising `RELEVANCE_FLOOR` does nothing at 0.55, costs the corpus three answers at 0.65 (13/30) while the unanswerable set is still 0/5, and only starts returning nothing at 0.75 — where it returns nothing for three of the five, and the demo set has already fallen from 8/12 to 4/12. The gate is not the bug. Deciding "nothing here answers this" needs something that reads the cards, and this project has no model in it, by design.
 
 The 25 answerable questions are evidence retrieval, not answer matching: three misses still injected a card that carries the answer (`rent's 6800 but there's a lift` for a question whose gold turn is a different sentence about the same rent). The metric counts the sentence the corpus points at, which is the stricter reading.

@@ -4,7 +4,7 @@ A graph-shaped token ledger for old-chat recall: every candidate is either
 injected into the prompt or excluded with a reason, and the ledger survives a
 restart.
 
-**8/12 tuning · 5/8 held-out · 459 → 208 tokens (54.7%) · six exclusion reasons fire in the shipped store, ten in code**
+**8/12 tuning · 5/8 held-out · prompt is 208 of 459 tokens (54.7%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, ten in code**
 
 208 is the whole prompt — the last 20 turns plus the assembled hint. The memory
 layer alone is 53 of those 459 tokens (88.5%), quoted as the memory layer and
@@ -73,7 +73,8 @@ cp store/memory.rl /tmp/try.rl
 
 ```bash
 curl -sSfL https://relatedb.ai/install.sh | bash   # the CLI
-pip install relate-db==1.4.0 tiktoken              # the library + a real tokenizer
+python3 -m venv .venv && . .venv/bin/activate      # optional, keeps pytest local
+pip install -e .                                   # run.py, eval.py, tools/, pytest, tiktoken
 python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
 python run.py ledger
 python eval.py                                     # rewrites docs/EVIDENCE.md
@@ -87,6 +88,20 @@ The CLI and the wheel install separately: `import relate` fails with the binary
 alone. `pyproject.toml` declares `relate-db`, `pytest` and `tiktoken`; token
 counts come from `tiktoken` (`o200k_base`, `cl100k_base`), never from a
 `chars/3.6` estimate.
+
+`install.sh` resolves the newest CLI release, while `pyproject.toml` pins the
+wheel to 1.4.0, so the two can drift apart. Check the pair before trusting any
+number here:
+
+```bash
+relate --version
+python -c "import relate; print(relate.__version__)"
+```
+
+Both must print the same version. If the installer gave you a newer CLI, pin the
+wheel to it (`pip install relate-db==<version>`) and re-run `python eval.py`;
+every number in `docs/EVIDENCE.md` was produced by one matched pair.
+
 
 `seed/dialogue.json` is the only copy of the corpus: 52 turns across nine
 sessions. `load.py` derives 22 durable Cards, 3 summary Cards and 8 Entities,

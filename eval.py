@@ -131,6 +131,13 @@ def persistence_block() -> list[str]:
     out.append("$ relate --database <copy> --read-only --mode envelope "
                "\"MATCH (a:Card {id:'c007'})-[:SUPERSEDED_BY]->(b:Card) RETURN ...\"")
     payload = json.loads(read.stdout)          # envelope; timing fields dropped
+    if "error" in payload:
+        raise SystemExit(
+            "eval: the `relate` CLI could not read this store — "
+            + payload["error"]["message"]
+            + "\n  This is what a newer Python package looks like: it writes a store "
+              "snapshot an older CLI cannot open. The numbers here were produced by "
+              "CLI 1.4.0 + package 1.4.0.")
     kept = {k: payload[k] for k in ("columns", "rows", "truncated")}
     out.extend("  " + line for line in json.dumps(kept, indent=2).splitlines())
     out.append(f"  exit {read.returncode}")
@@ -224,7 +231,7 @@ def graph_answer(probe_id: str, store: Path) -> str:
 
 
 def edge_rows() -> list[list[str]]:
-    """Five answers comparing the ranker's top-1 with the edge-followed answer."""
+    """Five answers comparing the ranker's top-1 with what the edge would answer."""
     tmp, store = temp_store()
     try:
         db = relate.connect(str(store), read_only=True)
@@ -401,7 +408,7 @@ def main() -> None:
         "Every table below is produced by that one command. Nothing in it needs a "
         "key, a model or a network call.",
         "",
-        "## 1. Retrieval — tuning set (12), every candidate accounted for",
+        "## 1. Retrieval — tuning set (12), not held out",
         "",
     ]
     doc.extend(table(["#", "question", "expected", "injected", "verdict", "reason if missed"], rows))
@@ -412,9 +419,11 @@ def main() -> None:
         "every candidate is either injected or explained. This set was used while the "
         "gates were built; it is not held out.",
         "",
-        "## 2. Retrieval — held-out set (8)",
+        "## 2. Retrieval — validation set (8), sealed before it was first run",
         "",
-        "`eval/heldout.json`, verbatim, written before it was run and not edited after.",
+        "`eval/heldout.json`, sha256 `2e448e13…`, added in commit `b2d9877` and "
+        "never edited since. It is a validation set, not a test set: the 0.20/0.80 "
+        "split was chosen while these eight numbers were visible.",
         "",
     ]
     doc.extend(table(["#", "question", "expected", "injected", "verdict", "note"], held_rows))
@@ -530,9 +539,11 @@ def main() -> None:
         "",
         '"ranker top-1" is the full ranker\'s first row (vector + BM25 + hop + '
         "status); §6 is what isolates the graph terms from it.",
+        "`recall()` does not traverse `SUPERSEDED_BY`: this column is a read of "
+        "the edge, not a ranking result.",
         "",
     ]
-    doc.extend(table(["#", "question", "ranker top-1", "edge-followed answer",
+    doc.extend(table(["#", "question", "ranker top-1", "what the edge would answer",
                       "edge", "verdict"], edge_rows()))
     doc += [
         "",

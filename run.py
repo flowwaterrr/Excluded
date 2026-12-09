@@ -798,6 +798,20 @@ def supersede(old: str, new: str, db_path: Path = STORE) -> dict:
         if edge and before == "superseded":
             print(f"supersede: {old} -> {new}\n  already recorded, nothing written")
             return {"edge": edge, "status": before, "wrote": False}
+        succ = db.execute("MATCH (:Card {id:$old})-[:SUPERSEDED_BY]->() "
+                          "RETURN count(*) AS n", {"old": old}).single()["n"]
+        if succ:
+            raise SystemExit(f"supersede: {old} already has a successor; retract it instead")
+        seen, cur = set(), new
+        while cur and cur not in seen:
+            seen.add(cur)
+            nxt = None
+            for r in db.execute("MATCH (:Card {id:$id})-[:SUPERSEDED_BY]->(b:Card) "
+                                "RETURN b.id AS b", {"id": cur}):
+                nxt = r["b"]
+            cur = nxt
+        if old in seen:
+            raise SystemExit(f"supersede: {old} -> {new} would close a cycle")
         db.autocommit = False
         db.execute("MATCH (a:Card {id:$old}), (b:Card {id:$new}) "
                    "MERGE (a)-[:SUPERSEDED_BY]->(b)", {"old": old, "new": new})

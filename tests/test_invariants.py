@@ -6,11 +6,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
 import relate
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(1, str(ROOT / "eval"))
 import run  # noqa: E402
+import corpus_eval  # noqa: E402
 from tools.meter import HINT_HEADER, assemble_hint  # noqa: E402
 
 REASONS = {
@@ -83,6 +86,35 @@ def test_supersede_and_lock_edges():
         assert types <= EDGES
     finally:
         db.close()
+
+
+def test_locked_card_opens_only_when_the_question_names_her():
+    with tempfile.TemporaryDirectory() as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copy(run.STORE, store)
+        opened = run.recall(store, "who is dana", as_of=run.PROBE_NOW, write=False)
+        assert any(r["id"] == "c013" for r in opened["injected"])
+        closed = run.recall(store, "anything i should know about this week",
+                            as_of=run.PROBE_NOW, write=False)
+        assert not any(r["id"] == "c013" for r in closed["injected"])
+        assert any(r["id"] == "c013" and r["reason"] == "locked_by_user"
+                   for r in closed["excluded"])
+
+
+def test_supersede_refuses_a_second_successor():
+    with tempfile.TemporaryDirectory() as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copy(run.STORE, store)
+        with pytest.raises(SystemExit):
+            run.supersede("c005", "c006", store)
+
+
+def test_supersede_refuses_a_cycle():
+    with tempfile.TemporaryDirectory() as tmp:
+        store = Path(tmp) / "memory.rl"
+        shutil.copy(run.STORE, store)
+        with pytest.raises(SystemExit):
+            run.supersede("c021", "c005", store)
 
 
 def test_recall_writes_every_candidate():
@@ -401,14 +433,16 @@ def test_tokens_prints_four_assemblies(capsys):
 
 
 def test_readme_quotes_the_prompt_token_headline():
-    _, counts = run.token_counts()
-    a, b = counts["A"]["o200k_base"], counts["B"]["o200k_base"]
-    d = counts["D"]["o200k_base"]
+    _, small = run.token_counts()
+    _, big = corpus_eval.token_blocks()
+    a, b, d = big["A"]["o200k_base"], big["B"]["o200k_base"], big["D"]["o200k_base"]
     readme = (ROOT / "README.md").read_text()
-    # The headline has to name the window, not just the total: 155 of the 191 is
-    # the last-20-turn window, and only the rest is the memory layer.
+    # The headline is the 400-turn pair; the 52-turn pair stays in prose. The
+    # window share has to be named too: without it the headline reads as if the
+    # memory layer saved 93.7% on its own, when 200 of the 256 is the raw window.
     assert f"prompt is {d} of {a} tokens ({1 - d / a:.1%}" in readme
     assert f"of which {b} is the 20-turn window alone" in readme
+    assert f'{small["A"]["o200k_base"]} → {small["D"]["o200k_base"]} pair' in readme
 
 
 def test_retract_is_the_other_exit():
@@ -453,4 +487,4 @@ def test_heldout_scores_five_of_eight():
     rows, strict, loose = evidence.heldout_table()
     assert (strict, len(rows)) == (5, 8), f"{strict}/{len(rows)}"
     assert loose == 6, loose
-    assert "5/8 held-out" in (ROOT / "README.md").read_text()
+    assert "5/8 validation (strict)" in (ROOT / "README.md").read_text()

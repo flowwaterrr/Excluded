@@ -20,24 +20,28 @@ graph LR
 `EXCLUDED {reason}`——**这条边是这个项目存在的理由**，也是相似度搜索给不出的表。
 `SUPERSEDED_BY` 和 `retracted` 是记忆的两条退场路径，`Gap` 记下答不上的问题。
 
-**8/12 tuning · 5/8 held-out (strict) · 6/8 must_not · prompt is 191 of 459 tokens (58.4%, of which 155 is the 20-turn window alone) · six exclusion reasons fire in the shipped store, eleven in code**
+**8/12 tuning · 5/8 validation (strict) · 6/8 must_not · on 400 turns the prompt is 256 of 4084 tokens (93.7% saved, of which 200 is the 20-turn window alone) · 18/30 questions still retrieve their evidence, on the set the split was tuned on · six exclusion reasons fire in the shipped store, eleven in code**
 
 ## One card, two questions, one edge
 
 `c011` — *interview at halcyon on the 14th* — is the **top-scoring card for two
-different questions**, and the same edge throws it out both times:
+different questions**, and the same status removes it both times:
 
 | question | `c011` rel | what happens next |
 |---|---:|---|
-| what day is the halcyon interview | 0.957 | `SUPERSEDED_BY` → `c016`, **the 21st**: the edge corrects the answer |
-| what is the airline refund policy on mars | 0.929 | `SUPERSEDED_BY`, no successor to offer: the edge removes a wrong answer, and six unrelated cards take its place |
+| what day is the halcyon interview | 0.957 | `status = superseded` removes it; `c016` ranks in on its own keywords and says **the 21st** |
+| what is the airline refund policy on mars | 0.929 | `status = superseded` removes it; the edge has no applicable successor, and six unrelated cards take its place |
 
 A text score cannot separate 0.957 from 0.929 — both are "this card is about the
-question", and both are wrong for a different reason. The edge separates them
-correctly in one case and honestly fails in the other.
+question", and both are wrong for a different reason. The status removes it in
+both cases; in the first the successor it points at is the right answer, in the
+second there is no successor that applies.
 
-**The edge can throw out a wrong top card. It cannot invent a right one.** That
-distinction is what this repo records: not that the ranking is good, but that
+**The status excludes the old card; the edge names its successor.** `recall()`
+does not traverse `SUPERSEDED_BY` — the edge is read by `probe P1`/`P2` and by
+the ledger view in `eval.py` §8. Following it inside recall would need an
+applicability check, or it injects an irrelevant successor (the Mars row above is
+that failure). What this repo records is not that the ranking is good, but that
 every ranking decision, including the wrong ones, is written down where you can
 check it.
 
@@ -46,9 +50,17 @@ check it.
 layer alone is 36 of those 459 tokens (7.8%) — 92.2% smaller than the raw turns
 it replaces — quoted as the memory layer and never as the prompt.
 
+The 459 → 191 pair is the 52-turn demo. At 400 turns the prompt is 256, and the
+split inside it is the point: 200 is the same 20-turn window and 56 is the memory
+layer. The window stops growing while the history does not, so the memory layer
+goes 4084 → 56 (98.6% smaller) and the prompt goes 4084 → 256 (93.7%). The larger
+number is the prompt; the memory layer is quoted on its own and never as the
+prompt.
+
 The two question counts are different sets, and both are in the repo: the twelve
 were the tuning set the gates were built against, the eight were written down
-before they were run and not looked at again (`eval/heldout.json`).
+before they were first run and then used as validation when the split was chosen
+(`eval/heldout.json`).
 `python eval.py` regenerates every number below and writes `docs/EVIDENCE.md`.
 
 ## Use case
@@ -140,9 +152,13 @@ relate --version
 python -c "import relate; print(relate.__version__)"
 ```
 
-Both must print the same version. If the installer gave you a newer CLI, pin the
-wheel to it (`pip install relate-db==<version>`) and re-run `python eval.py`;
-every number in `docs/EVIDENCE.md` was produced by one matched pair.
+A newer CLI is fine — it reads the store this repo ships. A newer **package** is
+not: it writes a snapshot the older CLI cannot open (`unsupported snapshot
+version 9`). Every number in `docs/EVIDENCE.md` was produced by CLI 1.4.0 +
+package 1.4.0, and `python eval.py` says so in plain words instead of failing
+with a `KeyError` when the pair is the other way round. Do not upgrade the
+package to chase a newer CLI before the submission — `pip install -e .` keeps the
+pinned version.
 
 
 `seed/dialogue.json` is the only copy of the corpus: 52 turns across nine
@@ -316,11 +332,17 @@ Three sets, two commands. The first two come from `python eval.py` and land in
 `docs/CORPUS.md`:
 
 - **tuning set (12)** — built while the gates were tuned: **8/12**.
-- **held-out set (8)** — `eval/heldout.json`, written before it was run and not
-  edited after: **5/8** strict, **6/8** under the must_not contract.
+- **validation set (8)** — `eval/heldout.json`, sha256 `2e448e13…`, added in commit
+  `b2d9877` and never edited since (`git log --follow` returns one commit):
+  **5/8** strict, **6/8** under the must_not contract. It is a validation set,
+  not a test set: the 0.20/0.80 split was chosen while these eight numbers were
+  visible, so treat 5/8 as an upper bound rather than an independent result.
 - **second corpus (30)** — 400 turns, 199 cards, written from the author's own
   speaking style; the cards are user side only — assistant replies stay in the
-  store as context but never become one. `run.py` was not changed for it.
+  store as context but never become one. The 0.20/0.80 split in
+  `queries/recall.cypher` was chosen after measuring on this corpus, so **18/30 is
+  a tuning number, not a held-out one**; the token table below is unaffected,
+  because tokens do not depend on the split.
   **18/30** evidence, **0/5** on the five questions whose answer the corpus never
   states. That zero is the finding, not a number left to fix: `docs/CORPUS.md`
   measures seven gates against it — thresholds, coverage, distribution shape, a
@@ -332,8 +354,9 @@ Three sets, two commands. The first two come from `python eval.py` and land in
 
 Every miss carries the exact `EXCLUDED` reason for the card that should have
 answered, and every question's candidates are fully accounted for. The three
-held-out misses are honest: the sister card that answers a different question
-about the same person (`c013`, `locked_by_user` does not reach it), a question
+misses on the validation set are honest: the sister card that answers a different
+question about the same person (`c013` is locked and opens only when the question
+names her; this question does, and the card is still the wrong answer), a question
 whose answer is not in the corpus at all, and one lexical miss
 (`below_similarity`). Superseding `c007` at runtime no longer moves the set — the
 keyword leg already keeps that card out, which is the gate working and the demo

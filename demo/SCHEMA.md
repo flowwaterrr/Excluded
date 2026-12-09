@@ -38,7 +38,7 @@ opened still has `access: 0`.
 
 ## 11 exclusion reasons
 
-Nine copied from `app/retrieval.py`, plus `stale_citation` from this repo's
+Nine adapted from an earlier prototype of this author's, plus `stale_citation` from this repo's
 card/turn split, plus `retracted` for a card that was never true. One `if` each.
 
 | reason | where it comes from |
@@ -51,9 +51,14 @@ card/turn split, plus `retracted` for a card that was never true. One `if` each.
 | `over_budget` | `HINT_CHARS` 240 / 8 sentences |
 | `no_user_lines` | `format_hint` drops the whole block |
 | `superseded` | `memory_supersede` |
-| `locked_by_user` | `memory_pin` |
+| `locked_by_user` | `classify()` gate order 2: the question names that card's entity |
 | `stale_citation` | card text no longer inside source Turn text |
 | `retracted` | `Card.status = 'retracted'`: the value was never true |
+
+A `locked` card is injected only when the question names the entity the card is
+about; that word list lives in `classify()`, not in the store. There is no
+per-card privacy attribute — `locked_by_user` is null on every card, and adding a
+field that nothing reads would be a second path that never runs.
 
 ## 3 queries
 

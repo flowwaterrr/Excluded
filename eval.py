@@ -157,6 +157,63 @@ def persistence_block() -> list[str]:
     return out
 
 
+def restart_block() -> list[str]:
+    """Write a memory in one process, read it back in the next two.
+
+    §4 above proves the write survives a process exit; this proves the *memory*
+    does, which is the claim a reader actually cares about. Three processes, no
+    shared state: `remember` writes, a second `python` recalls, and the bare CLI
+    reads the node and its `FROM` edge. The text is chosen to exercise the write
+    path end to end — an aspect (`pet.weight`), an entity the store already
+    knows (`pepper`), and a value the store has never held (24 kg).
+    """
+    tmp, store = temp_store()
+    out = []
+    text = "Pepper now weighs 24 kg"
+    try:
+        before = sha256(store)
+        write = subprocess.run(
+            [sys.executable, "run.py", "remember", text, "--entity", "pepper",
+             "--store", str(store)],
+            capture_output=True, text=True, cwd=str(ROOT))
+        after = sha256(store)
+        read = subprocess.run(
+            [sys.executable, "run.py", "recall", "How much does Pepper weigh?",
+             "--store", str(store)],
+            capture_output=True, text=True, cwd=str(ROOT))
+        graph = subprocess.run(
+            ["relate", "--database", str(store), "--read-only", "--mode", "envelope",
+             f"MATCH (c:Card {{text:'{text}'}})-[:FROM]->(t:Turn) "
+             "RETURN c.id AS card, c.aspect AS aspect, t.id AS turn"],
+            capture_output=True, text=True)
+    finally:
+        tmp.cleanup()
+    out.append("$ python run.py remember \"%s\" --entity pepper --store <copy>" % text)
+    out.extend("  " + line for line in write.stdout.strip().splitlines())
+    out.append(f"  exit {write.returncode}")
+    out.append(f"sha256 before write  {before}")
+    out.append(f"sha256 after write   changed: {before != after}")
+    out.append("")
+    out.append("$ python run.py recall \"How much does Pepper weigh?\" --store <copy>   "
+               "# a second process")
+    injected = [line.strip() for line in read.stdout.splitlines()
+                if line.strip().startswith("c") or line.strip().startswith("s")]
+    out.extend("  " + line for line in injected[:3])
+    out.append(f"  exit {read.returncode}")
+    out.append("")
+    out.append("$ relate --database <copy> --read-only --mode envelope "
+               "\"MATCH (c:Card {text:'%s'})-[:FROM]->(t:Turn) RETURN ...\"" % text)
+    payload = json.loads(graph.stdout) if graph.stdout.strip() else {"error": {
+        "message": graph.stderr.strip() or "no output"}}
+    if "error" in payload:
+        raise SystemExit("eval: the `relate` CLI could not read this store — "
+                         + payload["error"]["message"])
+    out.extend("  " + line for line in
+               json.dumps(payload["rows"], indent=2).splitlines())
+    out.append(f"  exit {graph.returncode}")
+    return out
+
+
 def probe_blocks() -> list[str]:
     tmp, store = temp_store()
     out = []
@@ -573,6 +630,18 @@ def main() -> None:
         "```",
     ]
     doc.extend(persistence_block())
+    doc += [
+        "```",
+        "",
+        "### A memory, not just a byte range",
+        "",
+        "The block above writes a supersession. This one writes a *new fact* and",
+        "reads it back in two more processes — the claim a reader actually cares",
+        "about. Nothing is shared between them but the file.",
+        "",
+        "```",
+    ]
+    doc.extend(restart_block())
     doc += [
         "```",
         "",

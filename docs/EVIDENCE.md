@@ -103,6 +103,39 @@ $ relate --database <copy> --read-only --mode envelope "MATCH (a:Card {id:'c007'
 sha256 after read    unchanged: True
 ```
 
+### A memory, not just a byte range
+
+The block above writes a supersession. This one writes a *new fact* and
+reads it back in two more processes — the claim a reader actually cares
+about. Nothing is shared between them but the file.
+
+```
+$ python run.py remember "Pepper now weighs 24 kg" --entity pepper --store <copy>
+  remember: c023 <- t053
+    text:    Pepper now weighs 24 kg
+    aspect:  pet.weight
+    mentions: pepper
+  exit 0
+sha256 before write  1d53e8f16b77942d070de16ca904545b62b6ebef1f7e535d6051c1d938e77b72
+sha256 after write   changed: True
+
+$ python run.py recall "How much does Pepper weigh?" --store <copy>   # a second process
+  candidates: 26
+  c023  Pepper now weighs 24 kg
+  s03  jasmine; pepper walking; cat
+  exit 0
+
+$ relate --database <copy> --read-only --mode envelope "MATCH (c:Card {text:'Pepper now weighs 24 kg'})-[:FROM]->(t:Turn) RETURN ..."
+  [
+    {
+      "card": "c023",
+      "aspect": "pet.weight",
+      "turn": "t053"
+    }
+  ]
+  exit 0
+```
+
 The write happened in a Python process that then exited; the read happened in the bare `relate` binary. The file hash changes on the write and does not change on the read.
 
 ## 5. Probes P1–P7, verbatim

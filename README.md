@@ -18,6 +18,18 @@ python run.py why "how old is pepper"
 Python 3.9+, no Docker, no API key. One network call, once: `tiktoken` downloads
 its vocabulary on first use.
 
+Three commands, if you would rather measure than read:
+
+```bash
+python run.py probe P1        # the same question, with and without the edge
+python eval/baseline.py       # this retrieval against two naive ones, 60 questions
+python -m pytest -q           # the whole suite, offline
+```
+
+`probe P1` prints `baseline: the 14th` and `graph: the 21st`. `baseline.py`
+prints `docs/BASELINE.md`: injecting every candidate scores 10/12 and 3/8 where
+this one scores 11/12 and 8/8, and spends 64047 characters to 4049 doing it.
+
 ## One question, every candidate
 
 ```
@@ -255,6 +267,13 @@ does exist in the data (`c003 —pepper→ c009 —northgate→ c010`, bridged a
 `c008`); what does not exist is a question whose answer sits at the far end of
 one. The graph earns its keep on the ledger, the supersession chain and the
 one-ring gate; not on two rings.
+
+That last clause is measured rather than argued: `python eval/edge_ablation.py`
+deletes one relation at a time on a copy of the store. Drop `MENTIONS` and one
+audit question breaks (26/26 → 25/26) — that is the one-ring gate, priced. Drop
+`SUPERSEDED_BY` and nothing moves on any of the sixty, which is the honest way
+to say that the successor chain's job is the replay, not the ranker
+(`docs/EDGES.md`).
 
 Gates, in order: `retracted`, `superseded` (as of the query clock), `locked`,
 `self_echo`, `in_window`, `older_same_aspect`, `stale_citation`, the aspect

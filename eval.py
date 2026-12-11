@@ -268,7 +268,9 @@ def probe_blocks() -> list[str]:
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 run.probe(probe_id, store)
-            out.append(f"$ python run.py probe {probe_id}")
+            out.append(f"$ python run.py probe {probe_id}"
+                       + (" --store /tmp/try.rl   # the one probe that writes"
+                          if probe_id == "P7" else ""))
             out.extend(buf.getvalue().rstrip().splitlines())
             out.append("")
     finally:

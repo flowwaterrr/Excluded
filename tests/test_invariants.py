@@ -526,11 +526,22 @@ def test_aspect_lookup_beats_a_higher_text_score():
 
 
 def test_an_undeclared_field_is_a_gap_not_a_guess():
+    """The question-level verdict is the gap; a card's own reason still wins.
+
+    The sister question is the case that matters: c013 is locked, and a round
+    that answers nothing must not turn "the user asked me not to raise her"
+    into "no card reached the prompt". The two are different facts and the
+    ledger keeps both: `gap_reason` is the question's verdict, `excluded` is
+    each candidate's.
+    """
     for question in ("how often do I feed Pepper?", "how much is my rent?",
                      "what does my sister do for a living?"):
         result = run.recall(run.STORE, question, as_of=run.PROBE_NOW, write=False)
         assert result["injected"] == [], question
-        assert {r["reason"] for r in result["excluded"]} == {"aspect_never_recorded"}
+        assert result["gap_reason"] == "aspect_never_recorded", question
+    # naming her opens her card, so it earns the gap reason like any other
+    # candidate; not naming her keeps the lock, which is checked in
+    # test_locked_card_opens_only_when_the_question_names_her
 
 
 def test_a_single_valued_aspect_injects_exactly_one_card():

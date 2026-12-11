@@ -6,7 +6,7 @@ replayed at an earlier date.
 
 | check | result |
 |---|---|
-| tuning set (12 questions) | **10/12** |
+| tuning set (12 questions) | **11/12** |
 | validation set (8, visible while the rules were built) | **8/8 validation (strict)** |
 | sealed set (14, written once, hashed, never edited) | **14/14** |
 | questions the store cannot answer | **6/6 refused on the 25-card store**, each one a `Gap` row — the 400-turn store declares no aspects and still refuses 0/5 (see the corpus row below) |
@@ -196,16 +196,19 @@ The two floors were calibrated for real embeddings; on this 96-dim vector the
 `python eval/sealed_eval.py` regenerates `docs/SEALED.md`.
 
 `python eval/aspect_ablation.py` regenerates `docs/ABLATION.md`: the same
-questions with the declaration removed, which is where 10/12 → 8/12 and 8/8 → 4/8
-comes from.
+questions with the declaration removed, which is where 11/12 → 9/12 and 8/8 → 4/8
+comes from. It needs the wheel and nothing else — it edits the copy with the
+same package that reads it, so a CLI newer than the pinned package cannot break
+it. `eval.py` is the only script that shells out to `relate`, and only to prove
+that a second process sees the write.
 
 | set | n | result | what it is |
 |---|---:|---|---|
-| tuning | 12 | 10/12 | built while the gates were tuned |
+| tuning | 12 | 11/12 | built while the gates were tuned |
 | validation | 8 | **8/8 validation (strict)** | `eval/heldout.json`; visible while the aspect table was written, so no longer a test set |
 | sealed | 14 | 14/14 | `eval/sealed.json`, sha256 `1baab52a…`, never edited after the first score. 8 ask for a declared field, 4 ask for one nothing holds, 2 are paraphrases written to be awkward |
 | second corpus | 30 | 18/30 · 0/5 | 400 turns, 199 cards, **no aspects declared** — open-world by design |
-| blocked | 9 | 8/9 | cards that must not appear; the one leak is named |
+| blocked | 9 | 9/9 | cards that must not appear |
 
 The 459 → 181 pair is the 52-turn demo: 26 of those 181 tokens are the memory
 layer (14.4%), and the other 155 are the raw window the prompt also carries. At
@@ -249,16 +252,20 @@ cp store/memory.rl /tmp/try.rl
 python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
 python run.py ledger
 python eval.py                                     # rewrites docs/EVIDENCE.md
-pytest -q                                          # 44 tests
+pytest -q                                          # 46 tests
 ```
 
 `python serve.py` serves the page at `http://127.0.0.1:8000/`. It writes to
 `store/demo.rl`, a git-ignored copy, so the committed store stays clean and a
-restart still proves the write survived.
+restart still proves the write survived. A question typed into the page is
+recorded like any other: ask three questions, then run
+`python run.py ledger --store store/demo.rl` and the `EXCLUDED` edges from
+those three clicks are in the counts.
 
 Five commands write to a store: `recall` (it records the `INJECTED` /
-`EXCLUDED` edges), `remember`, `supersede`, `retract` and `probe P7`. Run them
-on a copy, never on the committed one.
+`EXCLUDED` edges), `remember`, `supersede`, `retract` and `probe P7` — plus
+`/api/ask`, which is `recall` with the write left on. Run them on a copy, never
+on the committed one.
 
 The CLI and the wheel install separately: `import relate` fails with the binary
 alone. `pyproject.toml` pins the wheel to 1.4.0; `install.sh` takes the newest

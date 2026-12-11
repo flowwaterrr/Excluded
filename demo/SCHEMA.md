@@ -71,7 +71,11 @@ in the order `classify()` checks them.
 | `no_vocabulary_overlap` | no content word of the question appears in any card |
 
 The last two are the only reasons that produce an empty prompt on purpose: they
-are written to `Gap`, so "I don't know" is a row, not an absence.
+are written to `Gap`, so "I don't know" is a row, not an absence. They are the
+question's verdict, not a substitute for the candidate's: a retracted card is
+still `retracted`, and a card the user locked is still `locked_by_user`, even in
+a round that answers nothing. A question with no content word at all ("how was
+it?") lands here too — there is nothing to look up.
 
 A `locked` card is injected only when the question names the entity the card is
 about; that word list lives in `classify()`, not in the store. There is no
@@ -166,7 +170,7 @@ RETURN c.text, t.text, t.ts, c.access
 
 ## Token meter
 
-Count characters of what actually enters the prompt, then divide by 3.6 for English. Write the number to `Metric.chars` on the same turn.
+Count what actually enters the prompt and write both numbers to `Metric` on the same turn: `chars` is `len(hint)`, `tokens` is that same string through tiktoken (`cl100k_base`, `o200k_base`, `p50k_base`). No chars/3.6 estimate — a character count is not a token count, and the ratio moves with the wording.
 
 Do not count candidates, tokens saved, or anything you did not assemble.
 

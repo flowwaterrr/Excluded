@@ -98,7 +98,14 @@ _PUNCT = re.compile(r"[^\w\s']+")
 def fulltext_query(question: str) -> str:
     """SEARCH parses its input as a query string: '?' kills the BM25 leg and
     '' raises. Strip the punctuation, keep the sentence, and if nothing is
-    left pass the question through untouched."""
+    left pass the question through untouched.
+
+    The sentence stays whole on purpose: a question like "What did they ask me
+    about?" carries its subject only in the pronoun, and the card that answers
+    it says "they asked" — dropping the filler would drop the only term the
+    two share. The filler that *is* worthless is filtered in `keywords`, which
+    is what the ledger and the gap test read.
+    """
     stripped = re.sub(r"\s+", " ", _PUNCT.sub(" ", question or "")).strip()
     return stripped or (question or "")
 
@@ -106,6 +113,9 @@ def fulltext_query(question: str) -> str:
 def keywords(raw: str) -> list[str]:
     out, seen = [], set()
     for word in re.findall(r"[a-z0-9']+", (raw or "").lower()):
+        # a possessive is the same word: "landlord's" is "landlord", and
+        # "what's" is the stopword "what" rather than a content word
+        word = word[:-2] if word.endswith("'s") else word.rstrip("'")
         if word in STOPWORDS or len(word) < 2 or word in seen:
             continue
         seen.add(word)
@@ -259,14 +269,16 @@ def classify(question: str, candidates: list[dict], sources: dict[str, dict],
              ) -> tuple[list[dict], list[dict]]:
     """One `if` per reason from demo/SCHEMA.md. No sixth reason.
 
-    `gap_reason` short-circuits the loop: a question the store cannot answer
-    writes every candidate out with that one reason, instead of ranking them.
+    `gap_reason` is the question-level verdict: the store has no word for this
+    question, so nothing it returns can be an answer. It is applied last, only
+    to the candidates the ranking would otherwise have kept — a retracted card
+    is still retracted, and a card the user locked is still locked, even in a
+    round that answers nothing. Writing the gap over those would lose the two
+    reasons that matter most.
     `pinned` is the card the aspect lookup found; it clears the similarity
     gates because the lookup, not the text score, is what put it here.
     `ask_aspect` vetoes a card that answers a different declared aspect.
     """
-    if gap_reason:
-        return [], [{**row, "reason": gap_reason} for row in candidates]
     pinned = pinned or set()
     older = older or set()
     qwords = set(keywords(question))
@@ -319,6 +331,8 @@ def classify(question: str, candidates: list[dict], sources: dict[str, dict],
             if norm(key) in seen:
                 reason = "duplicate"                      # _dedupe
             seen.add(norm(key))
+        if reason is None and gap_reason:
+            reason = gap_reason                           # the question's verdict
         if reason is None:
             injected.append(row)
         else:
@@ -369,8 +383,15 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
                 elif len(holders) == 1:
                     pinned = set(holders)
         if gap_reason is None and ask_aspect is None:
+            # A question whose content words the store has never written down
+            # has nothing to rank: the vector leg still returns 40 near
+            # neighbours, but they are noise, and the BM25 leg has no term to
+            # match. That includes a question with no content word at all —
+            # "How was it?" shares nothing to look up, and letting the lexical
+            # leg see its filler is how c015 got leaked for a question the user
+            # had asked not to be raised.
             kws = keywords(question)
-            if kws and not any(k in card_text(db, now) for k in kws):
+            if not any(k in card_text(db, now) for k in kws):
                 gap_reason = "no_vocabulary_overlap"
         injected, excluded = classify(question, candidates, sources, query_ts_dt, window,
                                      pinned=pinned, gap_reason=gap_reason,
@@ -382,6 +403,7 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
             "candidates": candidates,
             "injected": kept,
             "excluded": excluded,
+            "gap_reason": gap_reason,
             "hint": hint,
             "chars": len(hint),
             "tokens": count_tokens(hint),
@@ -469,13 +491,25 @@ def print_recall(result: dict):
     assert len(result["injected"]) + len(result["excluded"]) == len(result["candidates"])
 
 
+def all_turn_text(db_path: Path) -> str:
+    """Every turn the store holds, oldest first.
+
+    The page compares the assembled hint against this. It reads the store, not
+    `seed/dialogue.json`: the file is what the store was built from, and the
+    moment `remember` adds a turn the two stop agreeing.
+    """
+    db = open_store(db_path, read_only=True)
+    try:
+        rows = db.execute("MATCH (t:Turn) RETURN t.text AS text ORDER BY t.ts")
+        return "\n".join((r["text"] or "") for r in rows)
+    finally:
+        db.close()
+
+
 def ask_payload(db_path: Path, result: dict, *, as_of=None,
                 recorded: bool = False) -> dict:
     """The one shape the page reads. Nothing else is added to it."""
-    dialogue = json.loads(DIALOGUE.read_text())
-    turns = sorted((t for s in dialogue["sessions"] for t in s["turns"]),
-                   key=lambda t: t["ts"])
-    all_text = "\n".join(t["text"] for t in turns)
+    all_text = all_turn_text(db_path)
     try:                       # never put an absolute path on the page
         store = db_path.resolve().relative_to(ROOT)
     except ValueError:
@@ -948,7 +982,17 @@ STATEMENT_RULES = [
 
 def statement_aspect(text: str) -> str | None:
     """Best-effort aspect for a new card. An unrecognised statement still
-    becomes a card; it just does not join the closed world."""
+    becomes a card; it just does not join the closed world.
+
+    The ten patterns below reach ten of the twenty-two declared fields. The
+    other twelve arrive only through an explicit `aspect=` argument, which is
+    how the seed writes them. So `remember("my flat is on the fifth floor")`
+    adds a card that no aspect owns, and a later "which floor" is a Gap — the
+    statement is in the store, the field was never claimed. Widening this table
+    is the honest way to widen the declaration; guessing an aspect from a loose
+    pattern is not, because a wrong aspect makes `aspect_mismatch` drop the
+    right card.
+    """
     for pattern, aspect in STATEMENT_RULES:
         if re.search(pattern, (text or "").lower()):
             return aspect

@@ -351,12 +351,18 @@ ABSTAIN = [
 
 
 def abstention_table() -> tuple[list[list[str]], int]:
-    """Six questions the store cannot answer: what comes out, and why."""
+    """Six questions the store cannot answer: what comes out, and why.
+
+    The `why` is the question's own verdict, not the first candidate's reason:
+    a round that answers nothing has one verdict, and every candidate in it
+    still carries its own reason in the ledger.
+    """
     rows, refused = [], 0
     for question, expected in ABSTAIN:
         result = run.recall(run.STORE, question, as_of=run.PROBE_NOW, write=False)
         injected = [r["id"] for r in result["injected"]]
-        reason = result["excluded"][0]["reason"] if result["excluded"] else "-"
+        reason = (result.get("gap_reason")
+                  or (result["excluded"][0]["reason"] if result["excluded"] else "-"))
         refused += not injected
         rows.append([question, expected, ", ".join(injected) or "nothing", reason])
     return rows, refused
@@ -415,7 +421,7 @@ def not_covered_block() -> list[str]:
         "`stale_citation` is exercised by a test that corrupts a card on purpose, "
         "but a judge will not see them in `ledger`.",
         "- **The hop term in `score` moves no published number.** Zeroing the "
-        "0.05 weight still reads 10/12 and 8/8, because the declaration decides "
+        "0.05 weight still reads 11/12 and 8/8, because the declaration decides "
         "the answer, not the ring. It is kept for the two-ring branch — proved on "
         "a four-card graph, not on the shipped corpus — and it is the one place "
         "where a question about one entity can reach a card that only names a "

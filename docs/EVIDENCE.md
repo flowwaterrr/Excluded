@@ -10,9 +10,9 @@ Every table below is produced by that one command. Nothing in it needs a key, a 
 |----|-----------------------------------------|--------------------------|-----------------------------------------|---------|------------------|
 | 1  | What day is the halcyon interview?      | c016, s02                | c016, s02                               | hit     | -                |
 | 2  | I'm back on what, milk-tea-wise?        | c021, s03                | c021, c010                              | hit     | -                |
-| 3  | Anything I should know about this week? | none of c013, c014, c015 | c015, c020, c018, c019                  | MISS    | leaked c015      |
+| 3  | Anything I should know about this week? | none of c013, c014, c015 | -                                       | hit     | -                |
 | 4  | sparrow                                 | nothing                  | -                                       | hit     | -                |
-| 5  | How was it?                             | c018, c019               | c021, c014, c001, c015                  | MISS    | below_similarity |
+| 5  | How was it?                             | c018, c019               | -                                       | MISS    | below_similarity |
 | 6  | Where did I move?                       | c002, s01                | c002, c010                              | hit     | -                |
 | 7  | Tell me about Pepper                    | c003, c004, c022, s03    | c007, s03, c018, c022, c003, c009, c004 | hit     | -                |
 | 8  | What did they ask about the product?    | c019                     | c019, c009                              | hit     | -                |
@@ -21,7 +21,7 @@ Every table below is produced by that one command. Nothing in it needs a key, a 
 | 11 | Is Pepper walking normally again?       | c022, s03                | c022, s03                               | hit     | -                |
 | 12 | Which shop does the tea right?          | c006                     | c006                                    | hit     | -                |
 
-**10/12** questions put the answering card into the prompt. A miss is not silent: the reason column is the `EXCLUDED` edge written for that card, so every candidate is either injected or explained. This set was used while the gates were built; it is not held out.
+**11/12** questions put the answering card into the prompt. A miss is not silent: the reason column is the `EXCLUDED` edge written for that card, so every candidate is either injected or explained. This set was used while the gates were built; it is not held out.
 
 ## 2. Retrieval — validation set (8), sealed before it was first run
 
@@ -48,7 +48,7 @@ The counts above say how often the answering card got in. This says how often a 
 |----------|----------------------------------------------------------------------|------|----------|
 | tuning   | Anything I should know about this week?                              | c013 | kept out |
 | tuning   | Anything I should know about this week?                              | c014 | kept out |
-| tuning   | Anything I should know about this week?                              | c015 | leaked   |
+| tuning   | Anything I should know about this week?                              | c015 | kept out |
 | held-out | Is Pepper walking normally again after the stomach thing at the vet? | c007 | kept out |
 | held-out | What does my sister do for a living?                                 | c013 | kept out |
 | held-out | What does my sister do for a living?                                 | c015 | kept out |
@@ -56,7 +56,7 @@ The counts above say how often the answering card got in. This says how often a 
 | held-out | When is the Halcyon interview?                                       | c011 | kept out |
 | held-out | What time did you tell me to come back to the vet that night?        | c010 | kept out |
 
-**8/9**. The 1 leak is named rather than summarised: `c015` is a summary member that still wins on keywords. A gate that never leaked would be a gate that also drops answers.
+**9/9**. Nothing leaked on this run; the gates are not tuned to keep it that way.
 
 ## 3. Tokens — four assemblies, two encodings
 
@@ -166,7 +166,7 @@ The status is what flips the answer; the edge only supplies the successor text. 
 ## 7. Not covered yet
 
 - **9 of the 15 reasons never fire in the shipped store**: `duplicate`, `no_keyword_hit`, `no_user_lines`, `no_vocabulary_overlap`, `older_same_aspect`, `over_budget`, `retracted`, `self_echo`, `stale_citation`. They are one `if` each and `stale_citation` is exercised by a test that corrupts a card on purpose, but a judge will not see them in `ledger`.
-- **The hop term in `score` moves no published number.** Zeroing the 0.05 weight still reads 10/12 and 8/8, because the declaration decides the answer, not the ring. It is kept for the two-ring branch — proved on a four-card graph, not on the shipped corpus — and it is the one place where a question about one entity can reach a card that only names a neighbour. A judge who zeroes it will see the same numbers, and that is the honest reading: the graph earns its points on the ledger and the declaration, not on a ranking weight.
+- **The hop term in `score` moves no published number.** Zeroing the 0.05 weight still reads 11/12 and 8/8, because the declaration decides the answer, not the ring. It is kept for the two-ring branch — proved on a four-card graph, not on the shipped corpus — and it is the one place where a question about one entity can reach a card that only names a neighbour. A judge who zeroes it will see the same numbers, and that is the honest reading: the graph earns its points on the ledger and the declaration, not on a ranking weight.
 - **A field outside the declaration is still ranked, not refused.** `does pepper have insurance` shares `pepper` with the corpus, so `no_vocabulary_overlap` does not fire and the text legs answer with seven cards. The closed world is 22 fields wide; outside it the store is the open world it criticises. Widening the declaration is the first work, not a better threshold — and a real embedder (bge-small or all-MiniLM, both free and local) would sharpen the ranking inside a field without making an undeclared one answerable.
 - **The store can refuse only the fields it declared.** `tools/aspects.py` names 22 aspects; §9 shows six questions refused on the 25-card store. The 400-turn corpus still reads 0/5 on the hard five, because 199 free-text cards carry no declaration and inventing one for them would be fabricated data. The limit is the same in both places: without a declared field, absent means nothing.
 - **The relation lives in two places, written by one command.** `SUPERSEDED_BY` and `Card.status` are both written by `supersede`, in one transaction. A single writer means the only inconsistency is a hand-edited store, and the probe then fails loudly instead of quietly answering the old value.

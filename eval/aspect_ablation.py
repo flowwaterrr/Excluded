@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import importlib.util
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -20,12 +19,22 @@ _spec.loader.exec_module(ev)
 
 
 def strip_aspects(src: Path, dst: Path) -> None:
+    """Remove every Card.aspect on a copy, with the same client that reads it.
+
+    This used to shell out to the `relate` CLI, which made the ablation the one
+    script that needed two clients: whoever installed the CLI today gets a
+    binary newer than the pinned package, the CLI writes a snapshot the older
+    package cannot open, and the whole run dies with "unsupported snapshot
+    version". One writer, one reader, one version — the package does both.
+    """
     shutil.copy(src, dst)
-    out = subprocess.run(["relate", "--database", str(dst),
-                          "MATCH (c:Card) REMOVE c.aspect"],
-                         capture_output=True, text=True)
-    if out.returncode != 0:
-        raise SystemExit("ablation: could not strip aspects — " + out.stderr.strip())
+    db = run.open_store(dst)
+    try:
+        db.autocommit = False
+        db.execute("MATCH (c:Card) REMOVE c.aspect")
+        db.commit()
+    finally:
+        db.close()
 
 
 def numbers(store: Path) -> tuple[int, int, int, int, int, int]:

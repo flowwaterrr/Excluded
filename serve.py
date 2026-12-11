@@ -40,8 +40,14 @@ class Handler(BaseHTTPRequestHandler):
             question = parse_qs(parsed.query).get("q", [""])[0].strip()
             if not question:
                 return self._send(400, {"error": "q is required"}, "application/json")
-            result = run.recall(STORE, question, write=False)
-            payload = run.ask_payload(STORE, result)
+            # write=True on purpose: a question typed into the page is a
+            # question, and the ledger is the point. Ask it here and the
+            # `EXCLUDED` edges land in the store you are looking at, so the
+            # money query counts this click too. `demo.rl` is a git-ignored
+            # copy, so the committed store stays clean.
+            with WRITE_LOCK:
+                result = run.recall(STORE, question, write=True)
+            payload = run.ask_payload(STORE, result, recorded=True)
             return self._send(200, payload, "application/json")
         if parsed.path in ("/", "/index.html"):
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")

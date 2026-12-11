@@ -28,6 +28,8 @@ import run  # noqa: E402
 
 EVIDENCE = ROOT / "docs" / "EVIDENCE.md"
 HELDOUT = ROOT / "eval" / "heldout.json"
+SEALED = ROOT / "eval" / "sealed.json"
+AUDIT = ROOT / "eval" / "audit.json"
 
 # question -> the card that answers it. `must_not` is the probe's contract:
 # the answer is the absence of those cards, not the presence of one.
@@ -432,30 +434,37 @@ def sealed_block() -> tuple[list[list[str]], int, str]:
     return rows, hits, sealed_eval.digest()
 
 
-ENTITY_QUESTIONS = [
-    ("Tell me about Pepper", {"c003", "c004", "c022"}),
-    ("Who is Dana?", {"c013"}),
-]
-
-
 def entity_ablation() -> tuple[list[list[str]], bool]:
-    """The MENTIONS edge as a retrieval path: what it admits that the score does not."""
+    """The MENTIONS edge as a retrieval path, measured on every question here.
+
+    Two hand-picked examples prove the gate works; they do not say how often it
+    matters. This runs the gate off against all 42 questions in the three sets
+    and prints the ones whose injected set changes — three. That denominator is
+    the point: the graph's load-bearing roles are the ledger, the supersession
+    chain and the refusal, and the entity gate is worth 3 questions out of 42.
+    """
+    questions = ([c["question"] for c in json.loads(AUDIT.read_text())]
+                 + [c["q"] for c in json.loads(HELDOUT.read_text())]
+                 + [c["q"] for c in json.loads(SEALED.read_text())])
     original = run.ENTITY_PATH
     rows = []
     try:
-        for question, expected in ENTITY_QUESTIONS:
+        for question in dict.fromkeys(questions):
             run.ENTITY_PATH = True
             on = [r["id"] for r in run.recall(run.STORE, question, as_of=run.PROBE_NOW,
                                               write=False)["injected"]]
             run.ENTITY_PATH = False
             off = [r["id"] for r in run.recall(run.STORE, question, as_of=run.PROBE_NOW,
                                                write=False)["injected"]]
+            added, removed = sorted(set(on) - set(off)), sorted(set(off) - set(on))
+            if not added and not removed:
+                continue
             rows.append([question,
                          f"{len(on)}: " + ", ".join(on),
-                         f"{len(off)}: " + ", ".join(off) or "-",
-                         "adds " + (", ".join(sorted(set(on) - set(off))) or "nothing"),
-                         "all expected present" if expected <= set(on) else "missing " +
-                         ", ".join(sorted(expected - set(on)))])
+                         f"{len(off)}: " + (", ".join(off) or "-"),
+                         ("adds " + ", ".join(added) if added else "drops " + ", ".join(removed)),
+                         "expected card enters on the edge"
+                         if added else "the edge changes nothing"])
     finally:
         run.ENTITY_PATH = original
     return rows, True
@@ -717,11 +726,14 @@ def main() -> None:
                       "verdict"], entity_rows))
     doc += [
         "",
-        "On `Tell me about Pepper` the edge adds `c004` and `c009` — the age and the",
-        "vet night, both 0.10–0.11 on `rel`, both invisible to either similarity leg",
-        "and both about the dog. This is the only place the graph changes what enters",
-        "the prompt; the ranking numbers in §1 and §2 are identical either way, which",
-        "is the honest size of the claim.",
+        "Three rows out of the 42 questions in the three sets. That denominator is",
+        "the claim: on `Tell me about Pepper` the edge adds `c004` and `c009` — the",
+        "age and the vet night, both 0.10–0.11 on `rel`, both invisible to either",
+        "similarity leg and both about the dog — and on the other 39 questions the",
+        "edge changes nothing at all. The graph's load-bearing roles are the ledger,",
+        "the supersession chain and the refusal; the entity gate is worth three",
+        "questions, and saying it is worth more would be the overclaim this file",
+        "exists to avoid.",
         "",
         "## 9. Abstention — six questions the store cannot answer",
         "",

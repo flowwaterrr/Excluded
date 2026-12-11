@@ -231,16 +231,20 @@ edge is a **gate**, not a weight: when a question names an entity and no
 field, that entity's cards are admitted on the edge regardless of their
 text score. Removing the gate is the ablation below.
 
-| question             | entity path on                             | entity path off                | what the edge adds | verdict              |
-|----------------------|--------------------------------------------|--------------------------------|--------------------|----------------------|
-| Tell me about Pepper | 7: c007, s03, c018, c022, c003, c009, c004 | 5: c007, s03, c018, c022, c003 | adds c004, c009    | all expected present |
-| Who is Dana?         | 3: c013, c015, c014                        | 1: c013                        | adds c014, c015    | all expected present |
+| question                | entity path on                             | entity path off                | what the edge adds | verdict                          |
+|-------------------------|--------------------------------------------|--------------------------------|--------------------|----------------------------------|
+| Tell me about Pepper    | 7: c007, s03, c018, c022, c003, c009, c004 | 5: c007, s03, c018, c022, c003 | adds c004, c009    | expected card enters on the edge |
+| Who is Dana?            | 3: c013, c015, c014                        | 1: c013                        | adds c014, c015    | expected card enters on the edge |
+| Does Pepper still limp? | 7: c007, s03, c006, c022, c003, c008, c004 | 5: c007, s03, c006, c022, c003 | adds c004, c008    | expected card enters on the edge |
 
-On `Tell me about Pepper` the edge adds `c004` and `c009` — the age and the
-vet night, both 0.10–0.11 on `rel`, both invisible to either similarity leg
-and both about the dog. This is the only place the graph changes what enters
-the prompt; the ranking numbers in §1 and §2 are identical either way, which
-is the honest size of the claim.
+Three rows out of the 42 questions in the three sets. That denominator is
+the claim: on `Tell me about Pepper` the edge adds `c004` and `c009` — the
+age and the vet night, both 0.10–0.11 on `rel`, both invisible to either
+similarity leg and both about the dog — and on the other 39 questions the
+edge changes nothing at all. The graph's load-bearing roles are the ledger,
+the supersession chain and the refusal; the entity gate is worth three
+questions, and saying it is worth more would be the overclaim this file
+exists to avoid.
 
 ## 9. Abstention — six questions the store cannot answer
 

@@ -125,20 +125,32 @@ def floor_sweep() -> list[list[str]]:
 
 
 def token_blocks() -> tuple[dict, dict]:
-    """The same four assemblies run.token_counts() uses, on the 400-turn corpus."""
+    """The same four assemblies run.token_counts() uses, on the 400-turn corpus.
+
+    C is the mean over the corpus's own thirty questions, not one of them. A
+    single question is a single question: it was `questions.json[-1]`, and a
+    reader had no way to tell whether the saving it produced was typical. A
+    question that is refused contributes an empty hint, which is the cheapest
+    possible C and the least useful possible answer, so the mean is reported
+    next to the hit rate and not instead of it.
+    """
     turns = [t for s in json.loads(CORPUS.read_text())["sessions"] for t in s["turns"]]
     as_of = turns[-1]["ts"]
-    question = json.loads(QUESTIONS.read_text())[-1]["question"]
+    questions = json.loads(QUESTIONS.read_text())
     ordered = sorted(turns, key=lambda t: t["ts"])
-    blocks = {
-        "A": "\n".join(t["text"] for t in turns),
-        "B": "\n".join(t["text"] for t in ordered[-run.WINDOW_TURNS:]),
-        "C": run.recall(STORE, question, as_of=as_of, write=False)["hint"],
-    }
-    blocks["D"] = blocks["B"] + blocks["C"]
-    counts = {k: {e: run.count_tokens(blocks[k], e) for e in run.ENCODINGS}
-              for k in blocks}
-    return blocks, counts
+    a_text = "\n".join(t["text"] for t in turns)
+    b_text = "\n".join(t["text"] for t in ordered[-run.WINDOW_TURNS:])
+    hints = [run.recall(STORE, case["question"], as_of=as_of, write=False)["hint"]
+             for case in questions]
+    n = len(hints)
+    c_chars = round(sum(len(h) for h in hints) / n)
+    chars = {"A": len(a_text), "B": len(b_text), "C": c_chars, "D": len(b_text) + c_chars}
+    counts = {"A": {e: run.count_tokens(a_text, e) for e in run.ENCODINGS},
+              "B": {e: run.count_tokens(b_text, e) for e in run.ENCODINGS},
+              "C": {e: round(sum(run.count_tokens(h, e) for h in hints) / n)
+                    for e in run.ENCODINGS}}
+    counts["D"] = {e: counts["B"][e] + counts["C"][e] for e in run.ENCODINGS}
+    return chars, counts
 
 
 def main() -> None:
@@ -267,18 +279,19 @@ def main() -> None:
     ]
 
     small_blocks, small_counts = run.token_counts()
-    big_blocks, big_counts = token_blocks()
+    big_chars, big_counts = token_blocks()
     enc = run.ENCODINGS[0]
     token_rows = [
         [f"{key}  {run.LABELS[key]}", str(len(small_blocks[key])),
-         str(small_counts[key][enc]), str(len(big_blocks[key])),
+         str(small_counts[key][enc]), str(big_chars[key]),
          str(big_counts[key][enc])] for key in run.LABELS
     ]
     doc += [
         "## Token cost — 52 turns vs 400 turns",
         "",
         "A all turns · B last-20 window · C assembled hint · D prompt (B + C), "
-        "tokenized with the same `o200k_base` encoder.",
+        "tokenized with the same `o200k_base` encoder. The 400-turn column for C and D "
+        "is the **mean over all 30 questions**, not one question.",
         "",
     ]
     doc += table(token_rows, ["assembly", "52 chars", "52 tokens",
@@ -289,7 +302,10 @@ def main() -> None:
         f"{1 - small_counts['D'][enc] / small_counts['A'][enc]:.1%} saved at 52 turns, "
         f"{1 - big_counts['D'][enc] / big_counts['A'][enc]:.1%} at 400 turns. "
         "The window cost stays fixed while the history grows; the memory layer "
-        "is what scales.",
+        "is what scales. Read that saving next to the accuracy above: "
+        f"{hits_a}/{len(answerable)} answerable and {hits_e}/{len(empty)} refused. "
+        "A refused question is the cheapest hint there is, so a saving that grows "
+        "while the hit rate falls is not a saving.",
         "",
     ]
     DOC.parent.mkdir(parents=True, exist_ok=True)

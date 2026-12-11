@@ -6,11 +6,12 @@ replayed at an earlier date.
 
 | check | result |
 |---|---|
+| **questions three outside reviewers asked** | **24/26** — 19/19 where the store holds the answer, 5/7 refusals where it does not. `eval/audit.json`, transcribed from their reports |
 | tuning set (12 questions) | **11/12** |
 | validation set (8, visible while the rules were built) | **8/8 validation (strict)** |
 | sealed set (14, written once, hashed, never edited) | **14/14** |
 | questions the store cannot answer | **6/6 refused on the 25-card store**, each one a `Gap` row — the 400-turn store declares no aspects and still refuses 0/5 (see the corpus row below) |
-| prompt on 400 turns | **prompt is 256 of 4084 tokens (93.7%)**, of which 200 is the 20-turn window alone |
+| prompt on 400 turns | **prompt is 256 of 4084 tokens (93.7%, mean over all 30 questions)**, of which 200 is the 20-turn window alone |
 
 ![the ledger page](docs/img/ledger.png)
 
@@ -91,6 +92,16 @@ python run.py recall "how old is pepper" --store /tmp/try.rl
 The write path: one `Turn`, one `Card`, `FROM`, `MENTIONS`, the aspect, and a
 `SUPERSEDED_BY {since}` on `c004`. Kill the process and the card is still there —
 that is `eval.py` §4, both hashes printed.
+
+A name the store has never seen becomes an `Entity` with `kind:'named'` — the
+store does not know whether Marco is a person or a city, and saying `person`
+would be a guess dressed as data. `--entity` still marks one as a person.
+
+Ask again in the same breath and the new card is `in_window`: the turn is one of
+the twenty the prompt already carries, so a second line saying the same thing
+would be the duplication this whole thing exists to remove. Replay a later clock
+to see it as a memory: `recall "how old is pepper" --as-of <a later date>`
+(`eval.py` §4 does exactly that).
 
 ```bash
 python run.py recall "how often do I feed Pepper" --store /tmp/try.rl
@@ -193,7 +204,8 @@ The two floors were calibrated for real embeddings; on this 96-dim vector the
 
 `python eval.py` regenerates every number below into `docs/EVIDENCE.md`;
 `python eval/corpus_eval.py` regenerates `docs/CORPUS.md`;
-`python eval/sealed_eval.py` regenerates `docs/SEALED.md`.
+`python eval/sealed_eval.py` regenerates `docs/SEALED.md`;
+`python eval/audit_eval.py` regenerates `docs/AUDIT.md`.
 
 `python eval/aspect_ablation.py` regenerates `docs/ABLATION.md`: the same
 questions with the declaration removed, which is where 11/12 → 9/12 and 8/8 → 4/8
@@ -204,6 +216,7 @@ that a second process sees the write.
 
 | set | n | result | what it is |
 |---|---:|---|---|
+| audit | 26 | 24/26 · 19/19 answerable | `eval/audit.json`: the questions three outside reviewers asked on 2026-12-11, transcribed. The answer key is mine, the questions are not |
 | tuning | 12 | 11/12 | built while the gates were tuned |
 | validation | 8 | **8/8 validation (strict)** | `eval/heldout.json`; visible while the aspect table was written, so no longer a test set |
 | sealed | 14 | 14/14 | `eval/sealed.json`, sha256 `1baab52a…`, never edited after the first score. 8 ask for a declared field, 4 ask for one nothing holds, 2 are paraphrases written to be awkward |

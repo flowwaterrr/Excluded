@@ -41,9 +41,9 @@ ASPECTS = {
     "sister.job.knowledge": "whether she knows about the job",
 }
 
-PET = r"(?:pepper|dog|poodle|pup|him)"
-SIS = r"(?:sister|dana)"
-JOB = r"(?:interview|halcyon|job|they)"
+PET = r"(?:pepper|dog|poodle|pup|him|pet|animal)"
+SIS = r"(?:sister|dana|sibling)"
+JOB = r"(?:interview|halcyon|job|they|position)"
 
 # Ordered: the first pattern that matches wins, so the narrow readings come
 # before the broad ones. Every pattern is about meaning, not about one phrasing.
@@ -70,8 +70,8 @@ RULES: list[tuple[str, str]] = [
      r"return|appointment|that night)\b", "pet.vet.time"),
     (rf"\b{PET}\b.*\b(?:walking|walk|health|hip|stomach|ok|okay|better|again|"
      rf"better now)\b", "pet.health"),
-    (r"\b(?:which|where|who)\b.{0,40}\b(?:vet|clinic|check-?ups?)\b"
-     r"|\b(?:vet|clinic|checkup|check-up)\b.{0,30}\b(?:go|went|name|called)\b",
+    (r"\b(?:which|where|who)\b.{0,40}\b(?:vet|clinic|hospital|check-?ups?)\b"
+     r"|\b(?:vet|clinic|hospital|checkup|check-up)\b.{0,30}\b(?:go|went|name|called)\b",
      "pet.vet.place"),
     # --- home --------------------------------------------------------------
     (r"\b(?:rent|deposit)\b", "home.rent"),
@@ -83,7 +83,8 @@ RULES: list[tuple[str, str]] = [
     # --- drink and shop ----------------------------------------------------
     (r"\b(?:shop|store|cafe|awning)\b.*\b(?:tea|milk tea|does it|right)\b"
      r"|\b(?:tea|milk tea)\b.*\b(?:shop|store|place)\b", "shop.tea"),
-    (r"\b(?:drink|drinking|milk tea|milk-tea|coffee|oolong|jasmine)\b", "drink.current"),
+    (r"\b(?:drink|drinking|beverage|milk tea|milk-tea|coffee|oolong|jasmine)\b",
+     "drink.current"),
     # --- job ---------------------------------------------------------------
     (rf"\b{JOB}\b.*\b(?:why|delay|delayed|move|moved|reschedul\w*|push\w*)\b", "job.interview.reason"),
     (rf"\b(?:get back|hear back|hear from|get in touch|result|results|follow up)\b",

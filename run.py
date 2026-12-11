@@ -999,6 +999,37 @@ def statement_aspect(text: str) -> str | None:
     return None
 
 
+# A capitalised word is not a name: these are the ones that turn up mid-sentence
+# without introducing anything. Anything else that is capitalised and not at the
+# start of a sentence is treated as a name the store has not seen.
+_NOT_NAMES = {
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december", "i", "i'm", "i've", "i'll",
+    "ok", "okay", "north", "south", "east", "west",
+}
+
+
+def introduced_names(text: str, known: set[str]) -> list[str]:
+    """Capitalised names the store does not have yet.
+
+    Mid-sentence only: a sentence's first word is capitalised for grammar, not
+    because it is a name. Everything else is taken at face value and marked
+    `kind:'named'` — the store does not know whether Marco is a person or a
+    city, and saying `person` would be a guess dressed as data.
+    """
+    out = []
+    for match in re.finditer(r"\b[A-Z][a-z]{2,}\b", text or ""):
+        before = (text[:match.start()] or "").rstrip()
+        if not before or before[-1] in ".!?\n":
+            continue                              # first word of a sentence
+        name = match.group(0).lower()
+        if name in _NOT_NAMES or name in STOPWORDS or name in known or name in out:
+            continue
+        out.append(name)
+    return out
+
+
 def next_id(db, label: str, prefix: str) -> str:
     rows = [r["id"] for r in db.execute(f"MATCH (n:{label}) RETURN n.id AS id")]
     nums = [int(m.group(1)) for r in rows
@@ -1036,21 +1067,31 @@ def remember(text: str, db_path: Path = STORE, *, speaker: str = "user",
         db.execute("MATCH (c:Card {id:$cid}), (t:Turn {id:$tid}) CREATE (c)-[:FROM]->(t)",
                    {"cid": cid, "tid": tid})
 
-        # entities: names already in the store, plus an explicit --entity
+        # entities: names already in the store, an explicit --entity, and a
+        # capitalised name the sentence introduces. Without the third, a memory
+        # about a new person or a new city joined the graph with no MENTIONS
+        # edge, and nothing could ever reach it through the entity path again.
         names = {r["name"] for r in db.execute("MATCH (e:Entity) RETURN e.name AS name")}
         mentioned = sorted(n for n in names if re.search(rf"\b{re.escape(n)}\b",
                                                          text.lower()))
         if entity and entity.lower() not in mentioned:
             mentioned.append(entity.lower())
+        for name in introduced_names(text, names):
+            if name not in mentioned:
+                mentioned.append(name)
         for name in mentioned:
-            row = db.execute("MATCH (e:Entity {name:$name}) RETURN e.id AS id",
-                             {"name": name}).single()
-            if row is None:
-                eid = f"e_{re.sub(r'[^a-z0-9]+', '_', name)}"
-                db.execute("CREATE (:Entity {id:$id, name:$name, kind:'person'})",
-                           {"id": eid, "name": name})
+            # .single() raises on zero rows, so a name the store has never seen
+            # could not be written at all — the first `remember` about a new
+            # person died here instead of creating the Entity.
+            found = list(db.execute("MATCH (e:Entity {name:$name}) RETURN e.id AS id",
+                                    {"name": name}))
+            if found:
+                eid = found[0]["id"]
             else:
-                eid = row["id"]
+                eid = f"e_{re.sub(r'[^a-z0-9]+', '_', name)}"
+                kind = "person" if name == (entity or "").lower() else "named"
+                db.execute("CREATE (:Entity {id:$id, name:$name, kind:$kind})",
+                           {"id": eid, "name": name, "kind": kind})
             db.execute("MATCH (c:Card {id:$cid}), (e:Entity {id:$eid}) "
                        "CREATE (c)-[:MENTIONS]->(e)", {"cid": cid, "eid": eid})
 

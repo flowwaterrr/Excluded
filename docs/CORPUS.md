@@ -102,13 +102,13 @@ The 25 answerable questions are evidence retrieval, not answer matching: several
 
 ## Token cost — 52 turns vs 400 turns
 
-A all turns · B last-20 window · C assembled hint · D prompt (B + C), tokenized with the same `o200k_base` encoder.
+A all turns · B last-20 window · C assembled hint · D prompt (B + C), tokenized with the same `o200k_base` encoder. The 400-turn column for C and D is the **mean over all 30 questions**, not one question.
 
 | assembly               | 52 chars | 52 tokens | 400 chars | 400 tokens |
 |------------------------|----------|-----------|-----------|------------|
 | A  all turns joined    | 1713     | 459       | 16388     | 4084       |
 | B  last 20-turn window | 596      | 155       | 818       | 200        |
-| C  assembled hint      | 104      | 26        | 224       | 56         |
-| D  prompt (B + C)      | 700      | 181       | 1042      | 256        |
+| C  assembled hint      | 104      | 26        | 229       | 56         |
+| D  prompt (B + C)      | 700      | 181       | 1047      | 256        |
 
-prompt (D) vs all turns (A): 60.6% saved at 52 turns, 93.7% at 400 turns. The window cost stays fixed while the history grows; the memory layer is what scales.
+prompt (D) vs all turns (A): 60.6% saved at 52 turns, 93.7% at 400 turns. The window cost stays fixed while the history grows; the memory layer is what scales. Read that saving next to the accuracy above: 18/25 answerable and 0/5 refused. A refused question is the cheapest hint there is, so a saving that grows while the hit rate falls is not a saving.

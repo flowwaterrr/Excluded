@@ -7,7 +7,7 @@ Anything not in this file is out of scope for v1. If it needs a new label, the s
 One `.rl` file: `store/memory.rl`. Committed to the repo.
 `relate --database store/memory.rl --read-only`.
 
-A directory named `memory.rl` is rejected by Relate v1.4.0 — one file is the only
+A directory named `memory.rl` is rejected by the package — one file is the only
 bundle it opens at that path.
 
 ## 6 labels

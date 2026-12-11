@@ -102,8 +102,8 @@ at 2026-10-30: back on jasmine. oolong was a phase
 ### How it uses Relate
 
 - **Mode:** single file — `store/memory.rl`, 147 KB, committed. A judge can read
-  the graph without running anything, and one file is the only bundle Relate
-  v1.4.0 opens at a path named `memory.rl`.
+  the graph without running anything, and one file is the only bundle the
+  package opens at a path named `memory.rl`.
 - **Six labels, eight edges.**
 
 ```mermaid
@@ -267,6 +267,22 @@ stop-word-stripped `keywords()` into the BM25 query dropped an independent
 16-question probe from 7/16 to 4/16. The query is untouched, and `EVIDENCE.md`
 says why.
 
+## How it was built — and what runs at runtime
+
+Two different questions, and the answer is not the same for both.
+
+**In development:** the code was written with **DeepSeek V4.1 Flash**, and reviewed
+by **Claude** — the reviewer's findings are the regression file in
+`tests/test_review_regressions.py`, one test per counter-example. The demo video's
+narration uses **Muse**'s built-in voice.
+
+**At runtime: no model, no API key, no network.** `recall`, `remember`, `ledger`,
+`eval.py` and the page are Python over the Relate package. There is no LLM call to
+make, because a memory layer does not need one: the ranking is BM25 fused with a
+hash vector, and the thing that decides an answer is a declaration in the graph,
+not a model. The single network call in this repo is `tiktoken` fetching its
+vocabulary on first use — pre-warm it and even that is gone.
+
 ## Cut
 
 No decay engine, organizer, health check, unresolved queue, MCP server, cron,
@@ -298,8 +314,14 @@ which is `recall` with the write left on. Run them on a copy, never on the
 committed one.
 
 The CLI and the wheel install separately: `import relate` fails with the binary
-alone. `pyproject.toml` pins the wheel to 1.4.0; `install.sh` takes the newest
-CLI. A newer CLI is fine — it reads the store this repo ships. A newer
-**package** is not: it writes a snapshot the older CLI cannot open. `eval.py`
+alone. `pyproject.toml` pins the wheel to 1.6.0, the release `install.sh` hands
+out today; the two were verified together and separately.
+
+Every number in this repo was recomputed on **both** 1.4.0 and 1.6.0, with each
+version's own CLI: `CORPUS.md`, `SEALED.md`, `AUDIT.md` and `ABLATION.md` came out
+byte-identical and `store/memory.rl` stayed at `1d53e8f1…`. The only line that
+moves is the header of `EVIDENCE.md`, because it names the version. So the pin is
+a convenience, not a compatibility cliff. The one real cliff is mixing them: a
+newer **package** writes a snapshot an older **CLI** cannot open, so `eval.py`
 says that in one sentence instead of failing with a `KeyError`, and says `relate`
 is missing from `PATH` in another. `pytest -q` runs 67 tests.

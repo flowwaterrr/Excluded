@@ -7,7 +7,7 @@ replayed at an earlier date.
 | check | result |
 |---|---|
 | **reviewers' questions, seen** | **26/26** — 19/19 where the store holds the answer, 7/7 refusals where it does not. `eval/audit.json`, transcribed from their reports. Two of the 26 only pass because a field was declared after they named it |
-| **reviewers' questions, not seen** | **13/26 and 10/20** on two later rounds they wrote without showing me. This is the number to judge the retriever by |
+| **reviewers' questions, not seen** | **13/26** on a later round written without showing me — single-hop 7/11, multi-hop 0/7, refusals 6/8. This is the number to judge the retriever by |
 | tuning set (12 questions) | **11/12** |
 | validation set (8, visible while the rules were built) | **8/8 validation (strict)** |
 | sealed set (14, written once, hashed, never edited) | **14/14** |
@@ -234,6 +234,14 @@ same package that reads it, so a CLI newer than the pinned package cannot break
 it. `eval.py` is the only script that shells out to `relate`, and only to prove
 that a second process sees the write.
 
+`tests/test_review_regressions.py` is the other half of the audit: every
+sentence an outside reviewer produced that used to do the wrong thing — a guess
+landing on the wrong field, a name dropped for opening a sentence, a card
+written and then hidden from its own author, a question with no content word
+answered anyway — is a test. Nine of the sixteen are parametrised over two
+tables, so a fix that helps one sentence and breaks its neighbour fails here
+rather than in the next round of review.
+
 | set | n | result | what it is |
 |---|---:|---|---|
 | audit | 26 | 26/26 · 19/19 answerable | `eval/audit.json`: the questions three outside reviewers asked on 2026-12-11, transcribed. The answer key is mine, the questions are not |
@@ -285,7 +293,7 @@ cp store/memory.rl /tmp/try.rl
 python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
 python run.py ledger
 python eval.py                                     # rewrites docs/EVIDENCE.md
-pytest -q                                          # 47 tests
+pytest -q                                          # 63 tests
 ```
 
 `python serve.py` serves the page at `http://127.0.0.1:8000/`. It writes to

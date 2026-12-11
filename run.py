@@ -1048,6 +1048,14 @@ _SENTENCE_STARTERS = {
     "what", "when", "where", "which", "who", "how", "why", "if", "and", "but",
     "so", "then", "please", "thanks", "today", "yesterday", "tomorrow", "later",
     "also", "still", "just", "maybe", "yes", "no", "not", "one", "two", "some",
+    # Quantifiers and connectives open sentences as often as "the" does, and
+    # none of them is a name: "Another interview at Acme" introduced "another".
+    "another", "other", "others", "both", "each", "every", "either", "neither",
+    "all", "any", "many", "most", "much", "more", "less", "few", "several",
+    "first", "second", "third", "last", "next", "same", "only", "own", "such",
+    "even", "never", "always", "often", "usually", "sometimes", "again", "once",
+    "actually", "really", "probably", "definitely", "anyway", "however",
+    "instead", "meanwhile", "afterwards", "finally", "firstly", "secondly",
 }
 
 

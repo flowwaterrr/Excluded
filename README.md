@@ -7,7 +7,7 @@ replayed at an earlier date.
 | check | result |
 |---|---|
 | **reviewers' questions, seen** | **26/26** — 19/19 where the store holds the answer, 7/7 refusals where it does not. `eval/audit.json`, transcribed from their reports. Two of the 26 only pass because a field was declared after they named it |
-| **reviewers' questions, not seen** | **13/26** on a later round written without showing me — single-hop 7/11, multi-hop 0/7, refusals 6/8. This is the number to judge the retriever by |
+| **reviewers' questions, not seen** | **13/26** on a later round written without showing me — single-hop 7/11, multi-hop 0/7, refusals 6/8. This is the number to judge the retriever by. **The 26 questions are not in this repo** — they were written outside it, so this is a self-report, not a run you can repeat; `eval/audit.json` holds the 26 that *are* here |
 | tuning set (12 questions) | **11/12** |
 | validation set (8, visible while the rules were built) | **8/8 validation (strict)** |
 | sealed set (14, written once, hashed, never edited) | **14/14** |
@@ -335,7 +335,11 @@ says that in one sentence instead of failing with a `KeyError`, and says
   round where the questions were still in front of me; this is the number that
   does not have that excuse, and it is lower. Every miss in it is a paraphrase
   into a field the store declares but phrases differently, or a multi-hop
-  question the one-ring gate cannot reach.
+  question the one-ring gate cannot reach. **Those 26 questions are not in this
+  repo and there is no script that re-scores them** — they were handed over
+  outside it. So this line is a self-report, quoted as a self-report, and it is
+  the one number on this page a reader cannot recompute. `eval/audit.json` is
+  the set that is here; this is the set that is not.
 - **Scale is 25 cards.** The second corpus has 199 and no aspects. Nothing here
   says what happens at 25,000.
 - **The vector is lexical-fuzzy.** `how old is pepper` works because the field is

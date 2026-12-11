@@ -46,3 +46,17 @@ def test_loader_writes_the_path_it_is_given():
                        cwd=ROOT, check=True, capture_output=True)
         assert target.exists()
     assert hashlib.sha256(shipped.read_bytes()).hexdigest() == before
+
+
+def test_loader_refuses_to_clobber_the_shipped_store():
+    """No argument and no --force is an error, not a silent rebuild."""
+    import hashlib
+    import subprocess
+
+    shipped = ROOT / "store" / "memory.rl"
+    before = hashlib.sha256(shipped.read_bytes()).hexdigest()
+    done = subprocess.run([sys.executable, "seed/load.py"],
+                          cwd=ROOT, capture_output=True, text=True)
+    assert done.returncode != 0, done.stdout
+    assert "refusing to overwrite" in (done.stderr + done.stdout)
+    assert hashlib.sha256(shipped.read_bytes()).hexdigest() == before

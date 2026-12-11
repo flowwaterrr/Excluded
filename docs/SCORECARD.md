@@ -25,8 +25,9 @@ pip install -e .                                   # the library, tiktoken, pyte
 ```
 
 `store/memory.rl` is committed, so `relate --database store/memory.rl --read-only
-"MATCH (n) RETURN count(n)"` works before any of that. Do not run `seed/load.py`
-here: it rebuilds the store and changes its hash.
+"MATCH (n) RETURN count(n)"` works before any of that. `seed/load.py` refuses to
+overwrite it: every rebuild produces a different file hash, so the command needs
+`--force` (or a path, to build a copy somewhere else).
 
 Part 1 — read-only. None of these writes to the store:
 

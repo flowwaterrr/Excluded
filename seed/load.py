@@ -125,10 +125,16 @@ def first_sentence(text: str) -> str:
     return text.strip()
 
 
-def main(target=None):
+def main(target=None, force=False):
     dialogue = json.loads((ROOT / "seed" / "dialogue.json").read_text())
     turns = [t for s in dialogue["sessions"] for t in s["turns"]]
     db_path = Path(target) if target else ROOT / "store" / "memory.rl"
+    if target is None and db_path.exists() and not force:
+        raise SystemExit(
+            "seed/load: refusing to overwrite the committed store — every rebuild\n"
+            "  produces a different file hash, so docs that pin it would go stale.\n"
+            "  Build a copy instead:  python seed/load.py /tmp/try.rl\n"
+            "  Or rebuild it on purpose:  python seed/load.py --force")
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
         import shutil
@@ -233,4 +239,5 @@ def main(target=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    _args = [a for a in sys.argv[1:] if a != "--force"]
+    main(_args[0] if _args else None, force="--force" in sys.argv[1:])

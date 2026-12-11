@@ -652,3 +652,29 @@ def test_the_audit_set_scores_what_the_audit_doc_prints():
     assert len(rows) == 26, len(rows)
     doc = (ROOT / "docs" / "AUDIT.md").read_text()
     assert f"**{hits}/{len(rows)}**" in doc, (hits, len(rows))
+
+
+def test_the_statement_table_reaches_the_fields_its_docstring_names():
+    """The count in prose is a claim, so it is checked like one.
+
+    `statement_aspect` says how many of the declared fields a written turn can
+    reach on its own. Eleven patterns reach eleven fields; the docstring said
+    twelve, and nothing noticed.
+    """
+    import inspect
+    import re
+
+    from tools.aspects import ASPECTS
+    from run import STATEMENT_RULES, statement_aspect
+
+    words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+             "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+             "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+             "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+             "twenty": 20, "twenty-four": 24}
+    doc = inspect.getdoc(statement_aspect) or ""
+    match = re.search(r"reach ([\w-]+) of the ([\w-]+) declared fields", doc)
+    assert match, doc
+    reached = {aspect for _, aspect in STATEMENT_RULES}
+    assert words[match.group(1)] == len(reached), (match.group(1), len(reached))
+    assert words[match.group(2)] == len(ASPECTS), (match.group(2), len(ASPECTS))

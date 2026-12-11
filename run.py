@@ -1011,8 +1011,8 @@ def statement_aspect(text: str) -> str | None:
     """Best-effort aspect for a new card. An unrecognised statement still
     becomes a card; it just does not join the closed world.
 
-    The patterns below reach twelve of the twenty-four declared fields. The
-    other twelve arrive only through an explicit `aspect=` argument, which is
+    The patterns below reach eleven of the twenty-four declared fields. The
+    other thirteen arrive only through an explicit `aspect=` argument, which is
     how the seed writes them. So `remember("my flat is on the fifth floor")`
     adds a card that no aspect owns, and a later "which floor" is a Gap — the
     statement is in the store, the field was never claimed. Widening this table

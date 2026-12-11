@@ -80,7 +80,7 @@ The write path is one command, and it writes a memory rather than a string:
 
 ```bash
 python run.py remember "pepper turned 10 this summer" --store /tmp/try.rl
-python run.py recall "how old is pepper" --store /tmp/try.rl
+python run.py recall "how old is pepper" --no-window --store /tmp/try.rl
 ```
 
 One `Turn`, one `Card`, `FROM`, `MENTIONS`, the aspect, and a
@@ -88,6 +88,14 @@ One `Turn`, one `Card`, `FROM`, `MENTIONS`, the aspect, and a
 `eval.py` §4 prints both hashes. A name the store has never seen becomes an
 `Entity` with `kind:'named'`: the store does not know whether Marco is a person
 or a city, and saying `person` would be a guess dressed as data.
+
+`--no-window` is in that command because the turn just written is inside the
+20-turn window, and a card read out of the window is excluded as `in_window`
+instead of being injected twice. `c023` returns above either way: it declares
+`pet.age`, and the aspect lookup runs before the window gate. A card that
+declares no aspect needs the flag — `remember "my favourite fruit is mango"`
+then the same question reads `in_window` without it and injects `c023` with it.
+The page passes `hide_recent=False` for the same reason.
 
 The correction carries the instant it happened, so replaying an earlier date does
 not rewrite the past:
@@ -245,7 +253,7 @@ Each line is the fact, what follows from it, and where to check.
    authored to exercise the gates, so every number here is a number about this
    data — not about anyone's real chat history. → `docs/CORPUS.md`
 2. **On a reviewer's unseen questions it scores 13/26** (single-hop 7/11,
-   multi-hop 0/7, refusals 6/8), so roughly one blind question in three lands.
+   multi-hop 0/7, refusals 6/8), so one blind question in two lands.
    **Those 26 questions are not in this repo and no script re-scores them** —
    they were handed over outside it, which makes this the one number on this page
    a reader cannot recompute. It is quoted as a self-report, and it is the number
@@ -307,6 +315,10 @@ restart still proves the write survived. A question typed into the page is
 recorded like any other: ask three questions, then run
 `python run.py ledger --store store/demo.rl` and the `EXCLUDED` edges from those
 three clicks are in the counts.
+
+Opening a card on the page reveals its text and writes nothing: the page is the
+read view. A `PULLED` edge comes from `recall --pull` and from `probe P7`, and
+only those move `Card.access`.
 
 Five commands write to a store: `recall` (it records the `INJECTED` / `EXCLUDED`
 edges), `remember`, `supersede`, `retract` and `probe P7` — plus `/api/ask`,

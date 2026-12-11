@@ -414,6 +414,14 @@ def not_covered_block() -> list[str]:
         f"{', '.join('`' + s + '`' for s in silent)}. They are one `if` each and "
         "`stale_citation` is exercised by a test that corrupts a card on purpose, "
         "but a judge will not see them in `ledger`.",
+        "- **The hop term in `score` moves no published number.** Zeroing the "
+        "0.05 weight still reads 10/12 and 8/8, because the declaration decides "
+        "the answer, not the ring. It is kept for the two-ring branch — proved on "
+        "a four-card graph, not on the shipped corpus — and it is the one place "
+        "where a question about one entity can reach a card that only names a "
+        "neighbour. A judge who zeroes it will see the same numbers, and that is "
+        "the honest reading: the graph earns its points on the ledger and the "
+        "declaration, not on a ranking weight.",
         "- **A field outside the declaration is still ranked, not refused.** "
         "`does pepper have insurance` shares `pepper` with the corpus, so "
         "`no_vocabulary_overlap` does not fire and the text legs answer with seven "

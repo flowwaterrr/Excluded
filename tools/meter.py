@@ -1,4 +1,12 @@
-"""Prompt assembly for the token meter. Chars only; /3.6 for English."""
+"""Prompt assembly for the token meter.
+
+The budget is in **characters** (`HINT_CHARS`), because the assembly rule is
+"one line each, ask for detail" and a character bound is what makes the line
+count predictable. Tokens are never estimated here: `run.count_tokens` runs the
+same string through tiktoken (`o200k_base` / `cl100k_base`), and the two numbers
+are reported side by side. A chars/3.6 ratio would be a third number that is
+neither.
+"""
 from __future__ import annotations
 
 HINT_HEADER = "[related earlier turns — one line each, ask for detail]"

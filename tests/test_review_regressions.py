@@ -145,3 +145,100 @@ def test_every_field_the_reviewers_named_is_declared():
     declared = set(aspects.ASPECTS)
     for field in ("pet.insurance", "job.pay", "pet.weight", "job.interview.date"):
         assert field in declared, field
+
+
+# A reviewer read "hop walks one and two rings" as a claim about the shipped
+# store and measured 0/7 on their own multi-hop questions. The claim was true of
+# the code and false of the data. This pins the data side, so the sentence in the
+# README cannot drift away from what the store actually reaches.
+def test_the_two_ring_branch_reaches_nothing_in_the_shipped_store():
+    """One ring fires; two rings never do. The denominator, not an opinion."""
+    import json
+    questions = [q["q"] for q in json.loads((ROOT / "eval" / "sealed.json").read_text())]
+    questions += [q["q"] for q in json.loads((ROOT / "eval" / "heldout.json").read_text())]
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        now = run.as_utc_iso(None)
+        one = two = 0
+        at_two: set[str] = set()
+        for question in questions:
+            hops = run.hop_map(db, question, now)
+            if [c for c, v in hops.items() if v == 0.7]:
+                one += 1
+            rings = {c for c, v in hops.items() if v == 0.4}
+            two += 1 if rings else 0
+            at_two |= rings
+        entities = db.execute("MATCH (e:Entity) RETURN count(e) AS n").single()["n"]
+    finally:
+        db.close()
+    assert (len(questions), one, two) == (22, 7, 0), (len(questions), one, two)
+    assert at_two == set(), at_two
+    assert entities == 6, entities
+    readme = (ROOT / "README.md").read_text()
+    assert "7 of the 22" in readme and "two\nrings fire on **none of them**" in readme, \
+        "the README denominator and the store disagree"
+
+
+def test_a_two_ring_path_does_exist_in_the_data():
+    """The branch is unexercised, not impossible: the path is in the graph."""
+    db = relate.connect(str(run.STORE), read_only=True)
+    try:
+        rows = [dict(r) for r in db.execute(
+            "MATCH (a:Card {id:'c003'})-[:MENTIONS]->(e1:Entity)"
+            "<-[:MENTIONS]-(b:Card)-[:MENTIONS]->(e2:Entity)"
+            "<-[:MENTIONS]-(c:Card {id:'c010'}) "
+            "RETURN e1.name AS first_ring, b.id AS bridge, e2.name AS second_ring")]
+    finally:
+        db.close()
+    assert rows, "the shipped store no longer contains the two-ring path the README names"
+    assert {r["bridge"] for r in rows} == {"c008", "c009"}, rows
+    assert {r["first_ring"] for r in rows} == {"pepper"}, rows
+    assert {r["second_ring"] for r in rows} == {"northgate"}, rows
+
+
+# The persistence section of `docs/EVIDENCE.md` printed `exit 0` and
+# `changed: True` without ever requiring either. A reviewer read that as "the
+# report is generated whether or not the run proved anything", and was right:
+# the file would have been written with `changed: False` and exited 0.
+def _evidence_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("evidence", ROOT / "eval.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_subprocess_that_failed_stops_the_report():
+    ev = _evidence_module()
+
+    class Failed:
+        returncode = 1
+        stdout = ""
+        stderr = "simulated failure"
+
+    with pytest.raises(SystemExit) as exc:
+        ev.must(Failed(), "the write process")
+    assert "the write process" in str(exc.value)
+    assert "exited 1" in str(exc.value)
+
+
+def test_the_persistence_block_refuses_to_report_a_write_that_did_nothing(monkeypatch):
+    """Exit code 0 and an unchanged file is the failure, not a `changed: False` row."""
+    import subprocess
+
+    ev = _evidence_module()
+    real = ev.subprocess.run
+
+    def silent_success(*args, **kwargs):
+        # Exit 0, write nothing: exactly what the old code reported as evidence.
+        return subprocess.CompletedProcess(
+            args=args[0] if args else kwargs.get("args", ""),
+            returncode=0, stdout="supersede: c007 -> c022\n", stderr="")
+
+    monkeypatch.setattr(ev.subprocess, "run", silent_success)
+    try:
+        with pytest.raises(SystemExit) as exc:
+            ev.persistence_block()
+        assert "did not change" in str(exc.value)
+    finally:
+        monkeypatch.setattr(ev.subprocess, "run", real)

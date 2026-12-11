@@ -210,8 +210,14 @@ that entity's cards, whatever their text score — `tell me about pepper` admits
 Two rings is a *computed* property, not a demonstrated one: the 0.4 score is
 proved on a four-card graph built for the test, and on this store a multi-hop
 question is answered by the one-ring gate or not at all — an outside reviewer
-measured 0/7 on their own multi-hop questions. The graph earns its keep on the
-ledger, the supersession chain and the one-ring gate; not on two rings.
+measured 0/7 on their own multi-hop questions. The denominator, so it is not a
+matter of opinion: the shipped store has **6 entities and 25 cards**, one ring
+fires on **7 of the 22** questions in `sealed.json` + `heldout.json`, and two
+rings fire on **none of them** — no card is ever scored 0.4. A two-ring path
+does exist in the data (`c003 —pepper→ c009 —northgate→ c010`, bridged also by
+`c008`); what does not exist is a question whose answer sits at the far end of
+one. The graph earns its keep on the ledger, the supersession chain and the
+one-ring gate; not on two rings.
 
 Gates, in order: `retracted`, `superseded` (as of the query clock), `locked`,
 `self_echo`, `in_window`, `older_same_aspect`, `stale_citation`, the aspect
@@ -238,7 +244,7 @@ that a second process sees the write.
 sentence an outside reviewer produced that used to do the wrong thing — a guess
 landing on the wrong field, a name dropped for opening a sentence, a card
 written and then hidden from its own author, a question with no content word
-answered anyway — is a test. Nine of the sixteen are parametrised over two
+answered anyway — is a test. Nine of the eighteen are parametrised over two
 tables, so a fix that helps one sentence and breaks its neighbour fails here
 rather than in the next round of review.
 
@@ -293,7 +299,7 @@ cp store/memory.rl /tmp/try.rl
 python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
 python run.py ledger
 python eval.py                                     # rewrites docs/EVIDENCE.md
-pytest -q                                          # 63 tests
+pytest -q                                          # 67 tests
 ```
 
 `python serve.py` serves the page at `http://127.0.0.1:8000/`. It writes to

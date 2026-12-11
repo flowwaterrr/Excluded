@@ -113,6 +113,22 @@ def require_cli() -> None:
             "  with the wheel alone.")
 
 
+def must(proc, what: str) -> None:
+    """A subprocess whose exit code nobody checks is a subprocess nobody ran.
+
+    The two persistence blocks below print `exit 0` and `changed: True` into a
+    document. Printing them is not the same as requiring them: before this
+    helper, a failed write produced a report that said `changed: False` and
+    exited 0, so the evidence file was generated from a run that proved nothing.
+    Every step that the prose claims happened is asserted here instead.
+    """
+    if proc.returncode != 0:
+        raise SystemExit(
+            f"eval: {what} exited {proc.returncode} — the persistence evidence "
+            f"below would be a claim, not an observation.\n"
+            f"  stderr: {proc.stderr.strip()[:800] or '(empty)'}")
+
+
 def persistence_block() -> list[str]:
     """Write in one process, read with the bare CLI in another, hash both sides."""
     tmp, store = temp_store()
@@ -136,6 +152,17 @@ def persistence_block() -> list[str]:
         reread = sha256(store)
     finally:
         tmp.cleanup()
+    must(writer, "the write process")
+    if before == after:
+        raise SystemExit(
+            "eval: the write process exited 0 and the file did not change. A "
+            "supersession that writes nothing is the exact failure this block "
+            "exists to catch, so it is an error here, not a `changed: False` line.")
+    must(read, "the `relate` CLI reading the copy")
+    if reread != after:
+        raise SystemExit(
+            "eval: the CLI read modified the store. `--read-only` is the claim "
+            "being tested; a hash that moves under a read means the claim is false.")
     out.append("$ python -c '<run.supersede(\"c007\", \"c022\") in its own process>'")
     out.extend("  " + line for line in writer.stdout.strip().splitlines())
     out.append(f"  exit {writer.returncode}")
@@ -190,6 +217,17 @@ def restart_block() -> list[str]:
             capture_output=True, text=True)
     finally:
         tmp.cleanup()
+    must(write, "`run.py remember`")
+    if before == after:
+        raise SystemExit(
+            "eval: `remember` exited 0 and the store did not change — there is "
+            "no new memory to read back, so the two reads below prove nothing.")
+    must(read, "`run.py recall` in the second process")
+    if text not in read.stdout:
+        raise SystemExit(
+            "eval: the second process did not see the card it just wrote.\n"
+            "  recall said: " + (read.stdout.strip()[:600] or "(nothing)"))
+    must(graph, "the `relate` CLI reading the copy")
     out.append("$ python run.py remember \"%s\" --entity pepper --store <copy>" % text)
     out.extend("  " + line for line in write.stdout.strip().splitlines())
     out.append(f"  exit {write.returncode}")
@@ -210,6 +248,11 @@ def restart_block() -> list[str]:
     if "error" in payload:
         raise SystemExit("eval: the `relate` CLI could not read this store — "
                          + payload["error"]["message"])
+    if not payload.get("rows"):
+        raise SystemExit(
+            "eval: the CLI read the store and returned no row for the card just "
+            "written. The node and its `FROM` edge are the claim; an empty result "
+            "is the failure, not a table with nothing in it.")
     out.extend("  " + line for line in
                json.dumps(payload["rows"], indent=2).splitlines())
     out.append(f"  exit {graph.returncode}")
@@ -491,9 +534,13 @@ def not_covered_block() -> list[str]:
         "the answer, not the ring. It is kept for the two-ring branch — proved on "
         "a four-card graph, not on the shipped corpus — and it is the one place "
         "where a question about one entity can reach a card that only names a "
-        "neighbour. A judge who zeroes it will see the same numbers, and that is "
-        "the honest reading: the graph earns its points on the ledger and the "
-        "declaration, not on a ranking weight.",
+        "neighbour. The denominator is small and printed here rather than left to "
+        "be guessed: the shipped store has 6 entities and 25 cards, one ring fires "
+        "on 7 of the 22 questions in `sealed.json` + `heldout.json`, and **two "
+        "rings fire on none of them — no card is ever at 0.4**. A judge who zeroes "
+        "it will see the same numbers, and that is the honest reading: the graph "
+        "earns its points on the ledger and the declaration, not on a ranking "
+        "weight.",
         "- **A field outside the declaration is still ranked, not refused.** "
         "`does pepper have insurance` shares `pepper` with the corpus, so "
         "`no_vocabulary_overlap` does not fire and the text legs answer with seven "

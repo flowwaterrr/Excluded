@@ -1,4 +1,4 @@
-# relate-memory
+# Excluded
 
 **Every memory that does not make it into the prompt leaves a reason behind** —
 and the reason is an edge in the same graph as the memory, so a dropped memory

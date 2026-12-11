@@ -27,6 +27,7 @@ WITH c, kw, sim, kw_norm,
      + 0.05 * coalesce($hop[c.id], 0.0) AS score,
      0.2 * sim + 0.8 * kw_norm AS rel
 RETURN c.id AS id, c.text AS text, c.first_sentence AS first_sentence,
-       c.status AS status, kw, kw_norm, sim, score, rel
+       c.status AS status, c.aspect AS aspect, kw, kw_norm, sim, score, rel,
+       coalesce($hop[c.id], 0.0) AS hop
 ORDER BY score DESC
 LIMIT $budget

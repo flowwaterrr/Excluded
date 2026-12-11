@@ -27,6 +27,9 @@ h1{font-size:20px;font-weight:600;margin:0 0 8px;color:var(--rose-deep)}
 .aside{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:4px}
 .bar,.error,#tokens,.note{max-width:1080px;margin:0 auto}
 .bar{display:flex;gap:8px;margin-bottom:8px}
+.bar.write input{border-style:dashed}
+.bar.write button{background:var(--rose-deep)}
+#saved{min-height:16px;font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:6px}
 input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--white);color:var(--dark);font:inherit}
 button{padding:10px 18px;border:0;border-radius:10px;background:var(--accent);color:var(--white);font:inherit;cursor:pointer}
 .error{min-height:18px;color:var(--danger);font-size:12px;margin-bottom:8px}
@@ -51,13 +54,16 @@ footer{margin-top:18px;font-family:var(--font-mono);font-size:11px;line-height:1
 <body>
 <header>
   <h1>relate-memory · ledger</h1>
-  <p class="note">Read-only preview — this page does not write to the store.
-     <code>python run.py recall "…" --store /tmp/try.rl</code> records the same
-     query, and <code>run.py ledger</code> shows it.</p>
+  <p class="note">Ask reads the store. <b>Remember</b> writes one turn into
+     <code>store/demo.rl</code> (a copy of the committed store) — kill the
+     server, start it again, and the card is still there. The same call is
+     <code>python run.py remember "…"</code>.</p>
   <div class="summary" id="summary"></div>
   <div class="aside" id="asof"></div>
 </header>
-<div class="bar"><input id="q" value="what day is the halcyon interview"><button id="go">ask</button></div>
+<div class="bar write"><input id="t" value="pepper turned 10 this summer"><button id="save">remember</button></div>
+<div class="bar"><input id="q" value="how old is pepper"><button id="go">ask</button></div>
+<div class="note" id="saved"></div>
 <div class="error" id="error"></div>
 <div class="cols">
   <section class="panel"><h2 id="leftTitle"></h2><div id="injected"></div></section>
@@ -106,9 +112,29 @@ async function ask(q){
     render(await res.json());
   }catch(e){ el('error').textContent = `request failed: ${e.message}`; }
 }
+async function remember(){
+  const text = el('t').value.trim();
+  if(!text) return;
+  el('error').textContent = '';
+  try{
+    const res = await fetch('/api/remember', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text})
+    });
+    const data = await res.json();
+    if(!res.ok){ el('error').textContent = data.error || 'write failed'; return; }
+    el('saved').textContent = `wrote ${data.card} · aspect ${data.aspect || '—'}` +
+      (data.supersedes ? ` · supersedes ${data.supersedes}` : '') +
+      (data.entities.length ? ` · mentions ${data.entities.join(', ')}` : '');
+    el('q').value = 'how old is pepper';
+    await ask(el('q').value.trim());
+  }catch(e){ el('error').textContent = `write failed: ${e.message}`; }
+}
+el('save').addEventListener('click', remember);
+el('t').addEventListener('keydown', e => { if(e.key === 'Enter') remember(); });
 el('go').addEventListener('click', () => ask(el('q').value.trim()));
 el('q').addEventListener('keydown', e => { if(e.key === 'Enter') ask(el('q').value.trim()); });
-ask('what day is the halcyon interview');
+ask(el('q').value.trim());
 </script>
 </body>
 </html>

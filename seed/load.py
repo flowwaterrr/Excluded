@@ -48,6 +48,32 @@ CARD_TURNS = {
     "t047": "pepper's walking normally again. stairs and everything",
 }
 
+# Which aspect of the world each fact states. The store is closed-world over
+# exactly these fields: a question that names one and finds no card is a Gap.
+CARD_ASPECTS = {
+    "t001": "home.move_date",      # moving next month
+    "t003": "home.location",       # north side, by the canal
+    "t004": "pet.name",            # pepper, black standard poodle
+    "t006": "pet.age",             # he's 9
+    "t009": "drink.current",       # milk tea now. oolong
+    "t012": "shop.tea",            # the shop by the canal
+    "t013": "pet.health",          # pepper's not eating
+    "t016": "pet.vet.place",       # taking him to northgate
+    "t019": "pet.health",          # they're keeping him. stomach thing
+    "t024": "job.interview.date",  # interview at halcyon on the 14th
+    "t027": "job.role",            # design lead, four years freelance
+    "t030": "sister.visit.duration",   # staying with me for two weeks
+    "t032": "sister.boundary",         # don't bring her up unless i do
+    "t033": "sister.job.knowledge",    # she doesn't know about the job
+    "t035": "job.interview.date",  # moved. the 21st now
+    "t036": "job.interview.reason",    # design director's out
+    "t040": "job.interview.content",   # talked for 40 minutes
+    "t041": "job.interview.content",   # they asked what i'd change
+    "t044": "job.interview.followup",  # a week
+    "t045": "drink.current",       # back on jasmine
+    "t047": "pet.health",          # walking normally again
+}
+
 LOCKED = {"c013"}
 # Seeded relations only. `c007 -> c022` is deliberately absent: it is written
 # at runtime by `python run.py supersede c007 c022`, so the demo shows a
@@ -55,8 +81,8 @@ LOCKED = {"c013"}
 SUPERSEDED = {"c011": "c016", "c005": "c021"}
 
 ENTITIES = {
-    "e_ivy": ("ivy", "person"),
-    "e_sol": ("sol", "person"),
+    # speakers ("ivy", "sol") are Turn roles, not entities: an entity is
+    # something a card can mention, and every entity here has a MENTIONS edge
     "e_pepper": ("pepper", "animal"),
     "e_dana": ("dana", "person"),
     "e_northgate": ("northgate", "place"),
@@ -79,6 +105,7 @@ SUMMARIES = {
 }
 
 MENTIONS = {
+    "c002": ["e_canal", "e_studio"], "c006": ["e_canal"],
     "c003": ["e_pepper"], "c004": ["e_pepper"],
     "c007": ["e_pepper"], "c008": ["e_pepper", "e_northgate"],
     "c009": ["e_pepper", "e_northgate"], "c010": ["e_northgate"],
@@ -98,10 +125,10 @@ def first_sentence(text: str) -> str:
     return text.strip()
 
 
-def main():
+def main(target=None):
     dialogue = json.loads((ROOT / "seed" / "dialogue.json").read_text())
     turns = [t for s in dialogue["sessions"] for t in s["turns"]]
-    db_path = ROOT / "store" / "memory.rl"
+    db_path = Path(target) if target else ROOT / "store" / "memory.rl"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
         import shutil
@@ -129,11 +156,11 @@ def main():
             text = CARD_TURNS[turn_id]
             db.execute(
                 "CREATE (:Card {id:$id, text:$text, first_sentence:$first, status:$status, "
-                "kind:'fact', ts:$ts, access:0, vec:$vec})",
+                "kind:'fact', ts:$ts, access:0, vec:$vec, aspect:$aspect})",
                 {"id": cid, "text": text, "first": first_sentence(text),
                  "status": status, "ts": utc_ts(next(t["ts"] for t in turns
                                                    if t["id"] == turn_id)),
-                 "vec": hashvec(text)},
+                 "vec": hashvec(text), "aspect": CARD_ASPECTS.get(turn_id)},
             )
             db.execute(
                 "MATCH (c:Card {id:$cid}), (t:Turn {id:$tid}) CREATE (c)-[:FROM]->(t)",
@@ -143,7 +170,7 @@ def main():
         for sid, (ts, text, members) in SUMMARIES.items():
             db.execute(
                 "CREATE (:Card {id:$id, text:$text, first_sentence:$first, "
-                "status:'active', kind:'summary', ts:$ts, access:0, vec:$vec})",
+                "status:'active', kind:'summary', ts:$ts, access:0, vec:$vec, aspect:null})",
                 {"id": sid, "text": text, "first": first_sentence(text),
                  "ts": utc_ts(ts), "vec": hashvec(text)},
             )
@@ -169,10 +196,15 @@ def main():
                 )
 
         for old, new in SUPERSEDED.items():
+            # `since` is when the successor took over: the successor's own ts.
+            # Without it a replay of an earlier date would see the correction
+            # before it was made.
             db.execute(
                 "MATCH (a:Card {id:$old}), (b:Card {id:$new}) "
-                "CREATE (a)-[:SUPERSEDED_BY]->(b)",
-                {"old": old, "new": new},
+                "CREATE (a)-[:SUPERSEDED_BY {since:$since}]->(b)",
+                {"old": old, "new": new,
+                 "since": utc_ts(next(t["ts"] for t in turns if t["id"] ==
+                                      next(k for k, v in card_ids.items() if v == new)))},
             )
 
         db.execute(
@@ -201,4 +233,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

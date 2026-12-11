@@ -57,13 +57,13 @@ the graph helps. That is what `store/memory.rl` and `docs/EVIDENCE.md` are for.
 
 The five are not a number left to fix. Each names an entity this store knows and asks for an attribute it never records: the dog's breed, the new flat's floor, the hospital's full name, the coffee shop's name, where her family lives. For every one of them the store injects cards that are genuinely about the right entity — `moved. new place has a lift. no more six floors` is about the new flat. It just never says which floor. Telling "this is about it" apart from "this states it" is the whole problem, and similarity cannot do it.
 
-That is not only true of the hard five. These eight ask about things the corpus never mentions at all — the easy kind — and the store has no more luck with them:
+That is not only true of the hard five. These eight ask about things the corpus never mentions at all — the easy kind. Two are now refused outright, because no content word of the question appears anywhere in the store. The other six share a word with the corpus (`car`, `laptop`, `gym`) and are still answered with five to seven cards: shared vocabulary is not shared meaning, and this store declares no fields to fall back on:
 
 | question about something absent | injected | top rel |
 |---------------------------------|----------|---------|
 | what's her passport number?     | 7        | 0.92    |
-| which airline did she fly with? | 6        | 0.80    |
-| what's the wifi password?       | 7        | 0.80    |
+| which airline did she fly with? | 0        | 0.00    |
+| what's the wifi password?       | 0        | 0.00    |
 | how much did the laptop cost?   | 6        | 0.82    |
 | what colour is her car?         | 7        | 0.93    |
 | who is her landlord?            | 5        | 0.93    |
@@ -108,7 +108,7 @@ A all turns · B last-20 window · C assembled hint · D prompt (B + C), tokeniz
 |------------------------|----------|-----------|-----------|------------|
 | A  all turns joined    | 1713     | 459       | 16388     | 4084       |
 | B  last 20-turn window | 596      | 155       | 818       | 200        |
-| C  assembled hint      | 153      | 36        | 224       | 56         |
-| D  prompt (B + C)      | 749      | 191       | 1042      | 256        |
+| C  assembled hint      | 104      | 26        | 224       | 56         |
+| D  prompt (B + C)      | 700      | 181       | 1042      | 256        |
 
-prompt (D) vs all turns (A): 58.4% saved at 52 turns, 93.7% at 400 turns. The window cost stays fixed while the history grows; the memory layer is what scales.
+prompt (D) vs all turns (A): 60.6% saved at 52 turns, 93.7% at 400 turns. The window cost stays fixed while the history grows; the memory layer is what scales.

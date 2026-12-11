@@ -7,3 +7,5 @@ store/*.lock
 *.cast
 PLAN-12D.md
 *.egg-info/
+store/demo.rl
+store/*.rl-wal

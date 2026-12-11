@@ -1,0 +1,16 @@
+[
+  {"q": "How old is my poodle?", "expected": ["c004"], "must_not": []},
+  {"q": "What breed is Pepper?", "expected": ["c003"], "must_not": []},
+  {"q": "Which clinic do we take the dog to?", "expected": ["c008"], "must_not": []},
+  {"q": "When do I move?", "expected": ["c001"], "must_not": []},
+  {"q": "Which shop gets my milk tea right?", "expected": ["c006"], "must_not": []},
+  {"q": "How long is Dana around?", "expected": ["c013"], "must_not": []},
+  {"q": "What did they ask me about?", "expected": ["c018", "c019"], "must_not": []},
+  {"q": "Why was the interview pushed back?", "expected": ["c017"], "must_not": []},
+  {"q": "What does Dana do for a living?", "expected": [], "must_not": ["c013"]},
+  {"q": "How often does Pepper eat?", "expected": [], "must_not": []},
+  {"q": "How much is my rent?", "expected": [], "must_not": []},
+  {"q": "What's the wifi password?", "expected": [], "must_not": []},
+  {"q": "Does Pepper still limp?", "expected": ["c022"], "must_not": []},
+  {"q": "What's my landlord's name?", "expected": [], "must_not": []}
+]

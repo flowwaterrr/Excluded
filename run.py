@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from tools.hashvec import hashvec  # noqa: E402
 from tools.meter import assemble_catalog, assemble_hint  # noqa: E402
+from tools.aspects import is_single, question_aspect  # noqa: E402
 
 STORE = ROOT / "store" / "memory.rl"
 DIALOGUE = ROOT / "seed" / "dialogue.json"
@@ -34,6 +35,7 @@ HINT_CHARS = 240
 INJECT_TOP = 8
 WINDOW_TURNS = 20
 CANDIDATE_LIMIT = 40
+ENTITY_PATH = True           # a question naming an entity is answered by its cards
 
 # The seed contains S01-S09. P2/P3/P5 cite sessions beyond the seed; the probe
 # clock is the week-8 as-of point used by those three probes.
@@ -161,6 +163,59 @@ def hop_map(db, question: str, now: str) -> dict[str, float]:
             **{cid: 0.7 for cid in one}, **{cid: 0.4 for cid in two}}
 
 
+def supersede_map(db) -> dict[str, str]:
+    """card -> the instant its successor took over.
+
+    Status is one word per card, but a correction has a date. The edge carries
+    it, so a query can be replayed before the correction without rewriting the
+    past: fall back to the successor's own ts for edges written before this
+    property existed.
+    """
+    rows = db.execute(
+        "MATCH (a:Card)-[r:SUPERSEDED_BY]->(b:Card) "
+        "RETURN a.id AS old, r.since AS since, b.ts AS new_ts")
+    return {r["old"]: (r["since"] or r["new_ts"]) for r in rows}
+
+
+def status_at(status: str | None, cid: str, sup: dict[str, str], now: str) -> str | None:
+    """The status this card had at `now`; a supersession later than `now` has
+    not happened yet, so the card was still current."""
+    if status == "superseded":
+        since = sup.get(cid)
+        if since and since > now:
+            return "active"
+    return status
+
+
+def aspect_layer_on(db) -> bool:
+    """A store that declares at least one aspect is closed-world; one that
+    declares none is open-world, and this layer stays off."""
+    row = db.execute("MATCH (c:Card) WHERE c.aspect IS NOT NULL "
+                     "RETURN count(c) AS n").single()
+    return bool(row and row["n"])
+
+
+def aspect_holders(db, aspect: str, now: str) -> list[str]:
+    """Cards that state this aspect and were current at `now`."""
+    sup = supersede_map(db)
+    rows = db.execute(
+        "MATCH (c:Card) WHERE c.aspect = $a AND c.ts <= $now "
+        "RETURN c.id AS id, c.status AS status ORDER BY c.ts DESC",
+        {"a": aspect, "now": now})
+    out = []
+    for r in rows:
+        status = status_at(r["status"], r["id"], sup, now)
+        if status in ("active", "demoted", "locked"):
+            out.append(r["id"])
+    return out
+
+
+def card_text(db, now: str) -> str:
+    rows = db.execute("MATCH (c:Card) WHERE c.ts <= $now RETURN c.text AS text",
+                      {"now": now})
+    return " ".join((r["text"] or "").lower() for r in rows)
+
+
 def recent_window(db, query_ts: datetime, days: int = 7) -> set[str]:
     """20-turn prompt window, capped by a 7-day recency guard."""
     rows = db.execute("MATCH (t:Turn) RETURN t.id AS id, t.ts AS ts")
@@ -197,8 +252,23 @@ def is_self_echo(question: str, text: str) -> bool:
 
 
 def classify(question: str, candidates: list[dict], sources: dict[str, dict],
-             query_ts: datetime, window: set[str]) -> tuple[list[dict], list[dict]]:
-    """One `if` per reason from demo/SCHEMA.md. No sixth reason."""
+             query_ts: datetime, window: set[str], *, pinned: set[str] | None = None,
+             gap_reason: str | None = None, ask_aspect: str | None = None,
+             sup: dict[str, str] | None = None, now_iso: str = "",
+             older: set[str] | None = None
+             ) -> tuple[list[dict], list[dict]]:
+    """One `if` per reason from demo/SCHEMA.md. No sixth reason.
+
+    `gap_reason` short-circuits the loop: a question the store cannot answer
+    writes every candidate out with that one reason, instead of ranking them.
+    `pinned` is the card the aspect lookup found; it clears the similarity
+    gates because the lookup, not the text score, is what put it here.
+    `ask_aspect` vetoes a card that answers a different declared aspect.
+    """
+    if gap_reason:
+        return [], [{**row, "reason": gap_reason} for row in candidates]
+    pinned = pinned or set()
+    older = older or set()
     qwords = set(keywords(question))
     median_rel = statistics.median(r["rel"] for r in candidates) if candidates else 0.0
     seen, injected, excluded = set(), [], []
@@ -206,26 +276,44 @@ def classify(question: str, candidates: list[dict], sources: dict[str, dict],
         cid = row["id"]
         src = sources.get(cid, {})
         reason = None
-        if row.get("status") == "retracted":
+        status = (status_at(row.get("status"), cid, sup or {}, now_iso)
+                  if now_iso else row.get("status"))
+        if status == "retracted":
             reason = "retracted"                          # gate order 0
-        elif row.get("status") == "superseded":
+        elif status == "superseded":
             reason = "superseded"                         # gate order 1
-        elif row.get("status") == "locked" and not ({"dana", "sister"} & qwords):
+        elif status == "locked" and not ({"dana", "sister"} & qwords):
             reason = "locked_by_user"                     # gate order 2
         elif is_self_echo(question, row["text"]):
             reason = "self_echo"                          # gate order 3
-        elif src.get("turn") in window:
+        elif src.get("turn") in window and cid not in pinned:
+            # a raw turn already in the window needs no line; an asked-for
+            # field does, because the hint is the one-line answer
             reason = "in_window"                          # gate order 4
+        elif cid in older:
+            reason = "older_same_aspect"                  # gate order 4b
+        elif src.get("kind") == "fact" and not (
+                src.get("text") and
+                row["text"].strip().lower() in src["text"].strip().lower()):
+            reason = "stale_citation"                     # integrity before ranking
+        elif cid in pinned:
+            pass                                          # gate 5: aspect lookup
+        elif (ask_aspect and pinned and row.get("aspect")
+              and row["aspect"] != ask_aspect):
+            # the store knows which card states the asked field; a card that
+            # states another field is dropped for that reason, not for its score
+            reason = "aspect_mismatch"                    # gate 5b
+        elif ENTITY_PATH and not ask_aspect and row.get("hop", 0.0) >= 1.0:
+            # a question that names an entity and no field is answered by that
+            # entity's cards: the MENTIONS edge is the retrieval path, and the
+            # text score only orders it
+            pass                                          # gate 5c: entity edge
         elif row["rel"] < RELEVANCE_FLOOR or not (
                 row["rel"] >= median_rel + MEDIAN_MARGIN
                 or row["kw_norm"] >= STRONG_KW or rank <= TOP_N):
             reason = "below_similarity"                   # gate 1 / gate 2
         elif row["kw"] == 0:
             reason = "no_keyword_hit"                     # gate order 6
-        elif src.get("kind") == "fact" and not (
-                src.get("text") and
-                row["text"].strip().lower() in src["text"].strip().lower()):
-            reason = "stale_citation"                     # card vs source turn
         else:
             key = row["first_sentence"][:80]
             if norm(key) in seen:
@@ -236,8 +324,12 @@ def classify(question: str, candidates: list[dict], sources: dict[str, dict],
         else:
             excluded.append({**row, "reason": reason})
 
+    if pinned:
+        # the declared answer to an asked field goes first: a text score is the
+        # wrong ordering when the store already knows which card states the field
+        injected.sort(key=lambda r: 0 if r["id"] in pinned else 1)
     if injected and not any(sources.get(r["id"], {}).get("kind") == "summary" or
-                            sources.get(r["id"], {}).get("role") == "ivy"
+                            sources.get(r["id"], {}).get("role") in ("ivy", "user")
                             for r in injected):
         excluded.extend({**r, "reason": "no_user_lines"} for r in injected)
         injected = []                                     # format_hint drops the block
@@ -256,10 +348,34 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
     query_ts_dt = parse_ts(as_utc_iso(as_of))
     db = open_store(db_path, read_only=not write)
     try:
-        candidates = rank(db, question, query_ts=as_utc_iso(as_of))
+        now = as_utc_iso(as_of)
+        candidates = rank(db, question, query_ts=now)
         sources = turn_index(db)
         window = recent_window(db, query_ts_dt)
-        injected, excluded = classify(question, candidates, sources, query_ts_dt, window)
+        pinned: set[str] = set()
+        older: set[str] = set()
+        ask_aspect = None
+        gap_reason = None
+        if aspect_layer_on(db):
+            ask_aspect = question_aspect(question)
+            if ask_aspect:
+                holders = aspect_holders(db, ask_aspect, now)
+                if not holders:
+                    # the store declares the field and holds no card for it:
+                    # that is an answer ("never recorded"), not a ranking problem
+                    gap_reason = "aspect_never_recorded"
+                elif is_single(ask_aspect):
+                    pinned, older = {holders[0]}, set(holders[1:])
+                elif len(holders) == 1:
+                    pinned = set(holders)
+        if gap_reason is None and ask_aspect is None:
+            kws = keywords(question)
+            if kws and not any(k in card_text(db, now) for k in kws):
+                gap_reason = "no_vocabulary_overlap"
+        injected, excluded = classify(question, candidates, sources, query_ts_dt, window,
+                                     pinned=pinned, gap_reason=gap_reason,
+                                     ask_aspect=ask_aspect, sup=supersede_map(db),
+                                     now_iso=now, older=older)
         hint, kept, _ = assemble_hint(injected)
         result = {
             "question": question,
@@ -282,7 +398,8 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
                  "budget_chars": HINT_CHARS},
             )
             for r, item in enumerate(kept, start=1):
-                source = "both" if item["kw"] > 0 else "vector"
+                source = ("aspect" if item["id"] in pinned else
+                          "both" if item["kw"] > 0 else "vector")
                 db.execute(
                     "MATCH (q:Query {id:$qid}), (c:Card {id:$cid}) "
                     "CREATE (q)-[:INJECTED {rank:$rank, score:$score, source:$source}]->(c)",
@@ -302,7 +419,7 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
                 db.execute(
                     "CREATE (:Gap {id:$gid, question:$q, ts:$ts, reason:$reason})",
                     {"gid": f"g{g + 1:03d}", "q": question, "ts": ts,
-                     "reason": "no_card_reached_the_prompt"},
+                     "reason": gap_reason or "no_card_reached_the_prompt"},
                 )
                 db.execute(
                     "MATCH (q:Query {id:$qid}), (g:Gap {id:$gid}) "
@@ -567,6 +684,25 @@ def probe_result(which: str, db_path: Path = STORE) -> tuple[dict, str, str]:
         return definition, "before: " + (" / ".join(b) or "none"), \
             "after: " + (" / ".join(a) or "none")
 
+    if which.upper() == "P8":
+        # as-of replay on shipped data: same question, two clocks, no copy.
+        early = "2026-10-24T12:00:00+08:00"
+        late = "2026-10-30T12:00:00+08:00"
+        q = "what am i drinking now"
+        before = recall(db_path, q, as_of=early, write=False)
+        after = recall(db_path, q, as_of=late, write=False)
+        db = open_store(db_path, read_only=True)
+        try:
+            since = db.execute(
+                "MATCH (:Card {id:'c005'})-[r:SUPERSEDED_BY]->(:Card {id:'c021'}) "
+                "RETURN r.since AS since").single()["since"]
+        finally:
+            db.close()
+        definition = {"id": "P8", "question": f"{q}  (c005 -> c021 since {since[:10]})"}
+        pick = lambda r: (r["injected"][0]["text"] if r["injected"] else "nothing")
+        return definition, f"at {early[:10]}: {pick(before)}", \
+            f"at {late[:10]}: {pick(after)}"
+
     if which.upper() == "P7":
         # The only probe that writes: it opens one card for real.
         shown = len(recall(db_path, SERIES_QUESTION, as_of=PROBE_NOW,
@@ -582,7 +718,7 @@ def probe_result(which: str, db_path: Path = STORE) -> tuple[dict, str, str]:
     data = json.loads(DIALOGUE.read_text())
     definition = next((p for p in data["probes"] if p["id"].upper() == which.upper()), None)
     if definition is None:
-        raise SystemExit(f"unknown probe {which}; use P1..P7")
+        raise SystemExit(f"unknown probe {which}; use P1..P8")
     db = open_store(db_path, read_only=True)
     try:
         if which.upper() == "P1":
@@ -628,7 +764,7 @@ def probe_result(which: str, db_path: Path = STORE) -> tuple[dict, str, str]:
 def probe(which: str, db_path: Path = STORE):
     definition, baseline, graph = probe_result(which, db_path)
     print(f"{definition['id']}  {definition['question']}")
-    if which.upper() in {"P6", "P7"}:          # before/after, not baseline/graph
+    if which.upper() in {"P6", "P7", "P8"}:    # before/after, not baseline/graph
         print(baseline)
         print(graph)
         return
@@ -673,6 +809,34 @@ def whatif(card_id: str, db_path: Path = STORE) -> dict[str, str]:
     for p in ids:
         print(f"{p}  {before[p]} -> {after[p]}")
     return after
+
+
+def why(question: str, db_path: Path = STORE) -> list[dict]:
+    """One question, every candidate, one line each: score, field, verdict.
+
+    `recall` prints the same decision as two lists; this prints it as a table
+    sorted by the text score, which is where the interesting rows are — the
+    high-scoring cards that were still dropped, with the reason they were.
+    """
+    result = recall(db_path, question, write=False)
+    reasons = {r["id"]: r["reason"] for r in result["excluded"]}
+    injected = {r["id"] for r in result["injected"]}
+    rows = sorted(result["candidates"], key=lambda r: -r["score"])
+    print(f"Q  {question}")
+    print(f"{'#':>3}  {'card':<5}{'score':>7}{'rel':>7}  {'aspect':<22}verdict")
+    out = []
+    for n, row in enumerate(rows, start=1):
+        verdict = "INJECTED" if row["id"] in injected else reasons.get(row["id"], "?")
+        print(f"{n:>3}  {row['id']:<5}{row['score']:>7.2f}{row['rel']:>7.2f}  "
+              f"{str(row.get('aspect') or '-'):<22}{verdict}")
+        out.append({**row, "verdict": verdict})
+    print(f"\n{len(injected)} injected, {len(result['excluded'])} excluded, "
+          f"{len(rows)} candidates — injected + excluded == candidates: "
+          f"{len(injected) + len(result['excluded']) == len(rows)}")
+    if not injected:
+        first = result["excluded"][0]["reason"] if result["excluded"] else "no candidates"
+        print(f"nothing injected; first reason: {first}")
+    return out
 
 
 def meter(db_path: Path = STORE):
@@ -768,6 +932,116 @@ def retract(card: str, reason: str, db_path: Path = STORE) -> dict:
         db.close()
 
 
+STATEMENT_RULES = [
+    (r"\b(?:\d{1,2})\s*(?:years? old|yrs? old|yo)\b|\bturned\s+\d{1,2}\b", "pet.age"),
+    (r"\b\d+(?:\.\d+)?\s*(?:kg|kilos?|kgs?|lbs?|pounds?)\b", "pet.weight"),
+    (r"\b(?:feed|feeds|fed|feeding|food|meal)\b", "pet.feeding"),
+    (r"\b(?:vet|clinic)\b", "pet.vet.place"),
+    (r"\brent\b|\brent'?s\b|\bdeposit\b", "home.rent"),
+    (r"\b(?:moving|move|moved)\b", "home.move_date"),
+    (r"\b(?:milk tea|coffee|jasmine|oolong|matcha)\b", "drink.current"),
+    (r"\b(?:shop|cafe|awning)\b", "shop.tea"),
+    (r"\b(?:interview|halcyon)\b", "job.interview.date"),
+    (r"\b(?:walking|eating|better|sick|hip|stomach)\b", "pet.health"),
+]
+
+
+def statement_aspect(text: str) -> str | None:
+    """Best-effort aspect for a new card. An unrecognised statement still
+    becomes a card; it just does not join the closed world."""
+    for pattern, aspect in STATEMENT_RULES:
+        if re.search(pattern, (text or "").lower()):
+            return aspect
+    return None
+
+
+def next_id(db, label: str, prefix: str) -> str:
+    rows = [r["id"] for r in db.execute(f"MATCH (n:{label}) RETURN n.id AS id")]
+    nums = [int(m.group(1)) for r in rows
+            if (m := re.fullmatch(prefix + r"(\d+)", r or ""))]
+    return f"{prefix}{max(nums, default=0) + 1:03d}"
+
+
+def remember(text: str, db_path: Path = STORE, *, speaker: str = "user",
+             ts: str | None = None, entity: str | None = None,
+             aspect: str | None = None, corrects: str | None = None,
+             supersede_same_aspect: bool = True) -> dict:
+    """One turn in, one card and its edges out.
+
+    This is the write path the demo was missing: a Turn, a Card, `FROM`,
+    `MENTIONS`, and — when the new card states a field the store already
+    holds — a `SUPERSEDED_BY` with a `since`, so a replay of an earlier date
+    still sees the old value.
+    """
+    if not text.strip():
+        raise SystemExit("remember: empty text")
+    when = as_utc_iso(ts)
+    db = open_store(db_path)
+    try:
+        db.autocommit = False
+        tid = next_id(db, "Turn", "t")
+        db.execute("CREATE (:Turn {id:$id, role:$role, ts:$ts, text:$text})",
+                   {"id": tid, "role": speaker, "ts": when, "text": text})
+        cid = next_id(db, "Card", "c")
+        slot = aspect or statement_aspect(text)
+        db.execute(
+            "CREATE (:Card {id:$id, text:$text, first_sentence:$first, status:'active', "
+            "kind:'fact', ts:$ts, access:0, vec:$vec, aspect:$aspect})",
+            {"id": cid, "text": text, "first": first_sentence(text), "ts": when,
+             "vec": hashvec(text), "aspect": slot})
+        db.execute("MATCH (c:Card {id:$cid}), (t:Turn {id:$tid}) CREATE (c)-[:FROM]->(t)",
+                   {"cid": cid, "tid": tid})
+
+        # entities: names already in the store, plus an explicit --entity
+        names = {r["name"] for r in db.execute("MATCH (e:Entity) RETURN e.name AS name")}
+        mentioned = sorted(n for n in names if re.search(rf"\b{re.escape(n)}\b",
+                                                         text.lower()))
+        if entity and entity.lower() not in mentioned:
+            mentioned.append(entity.lower())
+        for name in mentioned:
+            row = db.execute("MATCH (e:Entity {name:$name}) RETURN e.id AS id",
+                             {"name": name}).single()
+            if row is None:
+                eid = f"e_{re.sub(r'[^a-z0-9]+', '_', name)}"
+                db.execute("CREATE (:Entity {id:$id, name:$name, kind:'person'})",
+                           {"id": eid, "name": name})
+            else:
+                eid = row["id"]
+            db.execute("MATCH (c:Card {id:$cid}), (e:Entity {id:$eid}) "
+                       "CREATE (c)-[:MENTIONS]->(e)", {"cid": cid, "eid": eid})
+
+        replaced = None
+        if corrects:
+            replaced = corrects
+        elif supersede_same_aspect and slot:
+            holders = [h for h in aspect_holders(db, slot, when) if h != cid]
+            if len(holders) == 1:
+                replaced = holders[0]
+        if replaced:
+            db.execute("MATCH (a:Card {id:$old}), (b:Card {id:$new}) "
+                       "MERGE (a)-[r:SUPERSEDED_BY]->(b) SET r.since = $since",
+                       {"old": replaced, "new": cid, "since": when})
+            db.execute("MATCH (a:Card {id:$old}) SET a.status = 'superseded'",
+                       {"old": replaced})
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+    out = {"card": cid, "turn": tid, "ts": when, "aspect": slot,
+           "entities": mentioned, "supersedes": replaced}
+    print(f"remember: {cid} <- {tid}")
+    print(f"  text:    {text}")
+    if slot:
+        print(f"  aspect:  {slot}")
+    if mentioned:
+        print(f"  mentions: {', '.join(mentioned)}")
+    if replaced:
+        print(f"  supersedes: {replaced} (same aspect, since {when})")
+    return out
+
+
 def gaps(db_path: Path = STORE) -> list[dict]:
     """Questions that reached no card at all. Read-only."""
     db = open_store(db_path, read_only=True)
@@ -779,8 +1053,11 @@ def gaps(db_path: Path = STORE) -> list[dict]:
         db.close()
 
 
-def supersede(old: str, new: str, db_path: Path = STORE) -> dict:
-    """Write the edge at runtime, not in the seed. Idempotent."""
+def supersede(old: str, new: str, db_path: Path = STORE, *, since: str | None = None) -> dict:
+    """Write the edge at runtime, not in the seed. Idempotent.
+
+    `since` defaults to now; a replay before it still sees the old card, so a
+    correction does not rewrite the past."""
     if old == new:
         raise SystemExit("supersede: old and new are the same card")
     db = open_store(db_path)
@@ -814,7 +1091,8 @@ def supersede(old: str, new: str, db_path: Path = STORE) -> dict:
             raise SystemExit(f"supersede: {old} -> {new} would close a cycle")
         db.autocommit = False
         db.execute("MATCH (a:Card {id:$old}), (b:Card {id:$new}) "
-                   "MERGE (a)-[:SUPERSEDED_BY]->(b)", {"old": old, "new": new})
+                   "MERGE (a)-[r:SUPERSEDED_BY]->(b) SET r.since = $since",
+                   {"old": old, "new": new, "since": as_utc_iso(since)})
         db.execute("MATCH (a:Card {id:$old}) SET a.status = 'superseded'", {"old": old})
         n = db.execute("MATCH (q:Query) RETURN count(q) AS n").single()["n"]
         qid = f"q{n + 1:03d}"
@@ -862,10 +1140,23 @@ def main():
     audit_cmd = sub.add_parser("audit")
     audit_cmd.add_argument("card_id")
     sub.add_parser("meter")
+    why_cmd = sub.add_parser("why")
+    why_cmd.add_argument("question", nargs="+")
     sub.add_parser("tokens")
     supersede_cmd = sub.add_parser("supersede")
     supersede_cmd.add_argument("old")
     supersede_cmd.add_argument("new")
+    supersede_cmd.add_argument("--since", help="when the successor took over (default: now)")
+    remember_cmd = sub.add_parser("remember")
+    remember_cmd.add_argument("text", nargs="+", help="the turn to record")
+    remember_cmd.add_argument("--speaker", default="user")
+    remember_cmd.add_argument("--ts", help="when it was said (default: now)")
+    remember_cmd.add_argument("--entity", help="name to link, created if missing")
+    remember_cmd.add_argument("--aspect", help="which declared field it states")
+    remember_cmd.add_argument("--corrects", metavar="CARD_ID",
+                              help="the card this one replaces")
+    remember_cmd.add_argument("--no-supersede", action="store_true",
+                              help="record it without retiring the older card")
     retract_cmd = sub.add_parser("retract")
     retract_cmd.add_argument("card_id")
     retract_cmd.add_argument("reason", nargs="+",
@@ -903,10 +1194,16 @@ def main():
         audit(args.card_id, db)
     elif args.command == "meter":
         meter(db)
+    elif args.command == "why":
+        why(" ".join(args.question), db)
     elif args.command == "tokens":
         tokens(db)
     elif args.command == "supersede":
-        supersede(args.old, args.new, db)
+        supersede(args.old, args.new, db, since=args.since)
+    elif args.command == "remember":
+        remember(" ".join(args.text), db, speaker=args.speaker, ts=args.ts,
+                 entity=args.entity, aspect=args.aspect, corrects=args.corrects,
+                 supersede_same_aspect=not args.no_supersede)
     elif args.command == "retract":
         retract(args.card_id, " ".join(args.reason), db)
     elif args.command == "gaps":

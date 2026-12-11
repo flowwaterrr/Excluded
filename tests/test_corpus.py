@@ -30,3 +30,19 @@ def test_corpus_score_matches_the_published_doc():
     assert len(results) == 30
     assert sum(r["hit"] for r in results) == 18
     assert "18/30" in (ROOT / "docs" / "CORPUS.md").read_text()
+
+
+def test_loader_writes_the_path_it_is_given():
+    """`load.py <path>` builds that path; it never rebuilds the committed store."""
+    import hashlib
+    import subprocess
+    import tempfile
+
+    shipped = ROOT / "store" / "memory.rl"
+    before = hashlib.sha256(shipped.read_bytes()).hexdigest()
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "rebuilt.rl"
+        subprocess.run([sys.executable, "seed/load.py", str(target)],
+                       cwd=ROOT, check=True, capture_output=True)
+        assert target.exists()
+    assert hashlib.sha256(shipped.read_bytes()).hexdigest() == before

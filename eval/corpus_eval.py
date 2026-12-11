@@ -196,7 +196,11 @@ def main() -> None:
         "the whole problem, and similarity cannot do it.",
         "",
         "That is not only true of the hard five. These eight ask about things the corpus never "
-        "mentions at all — the easy kind — and the store has no more luck with them:",
+        "mentions at all — the easy kind. Two are now refused outright, because no content "
+        "word of the question appears anywhere in the store. The other six share a word with "
+        "the corpus (`car`, `laptop`, `gym`) and are still answered with five to seven cards: "
+        "shared vocabulary is not shared meaning, and this store declares no fields to fall "
+        "back on:",
         "",
     ]
     doc += table(offtopic_block(), ["question about something absent", "injected", "top rel"])

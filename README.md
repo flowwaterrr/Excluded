@@ -174,6 +174,23 @@ Every row moves when the declaration is removed. That is the claim, and the
 right-hand column is the evidence for it: a gate tuned to this data would not
 collapse in the same place when a single property is deleted from the nodes.
 
+### Two naive policies, the same questions
+
+`python eval/baseline.py` regenerates `docs/BASELINE.md`: the same sixty
+questions answered three ways — every candidate injected, the top three by text
+score with no gate at all, and the shipped pipeline:
+
+| policy | tuning 12 | validation 8 | sealed 14 | audit 26 | chars injected |
+|---|---:|---:|---:|---:|---:|
+| inject every candidate | 10/12 | 3/8 | 9/14 | 19/26 | 64047 |
+| top 3 by text score, no gates | 7/12 | 4/8 | 3/14 | 9/26 | 8085 |
+| shipped | **11/12** | **8/8** | **14/14** | **26/26** | **4049** |
+
+A policy that injects everything cannot refuse anything, so it loses every
+question that expects an empty prompt — and it spends sixteen times the
+characters to do it. The shipped column is the cheapest of the three and the best
+on every set: the gates pay for themselves in both directions.
+
 The second corpus is the same experiment at 199 cards instead of 25, and it
 refuses **none** of its five unanswerable questions — because it declares no
 aspects, so `aspect_never_recorded` has nothing to fire on. The failure and the

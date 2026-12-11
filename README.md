@@ -124,7 +124,8 @@ at 2026-10-30: back on jasmine. oolong was a phase
 - **Mode:** single file — `store/memory.rl`, 147 KB, committed. A judge can read
   the graph without running anything, and one file is the only bundle the
   package opens at a path named `memory.rl`.
-- **Six labels, eight edges.**
+- **Six labels, eight edges** — seven of them on disk; the eighth, `PULLED`,
+  appears the first time a card is opened and is why `INJECTED` is not a read.
 
 ```mermaid
 graph LR

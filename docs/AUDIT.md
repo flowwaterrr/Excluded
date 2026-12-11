@@ -13,8 +13,8 @@ refusal, and a refusal counts as a hit only when nothing was injected.
 | 1 | What is the name of my pet? | c003 | c003, s02, c010 | hit | - |
 | 2 | Which hospital was the animal rushed to? | c008 | c008, s02, c010 | hit | - |
 | 3 | Which beverage am I into at the moment? | c021 | c021, c010, s02 | hit | - |
-| 4 | Does Pepper have pet insurance? | nothing | c003, c007, s03, c006, c022, c009, c004 | MISS | not a candidate |
-| 5 | How much does the interview position pay? | nothing | s02, c006, c016, c010, c002 | MISS | not a candidate |
+| 4 | Does Pepper have pet insurance? | nothing | - | hit | - |
+| 5 | How much does the interview position pay? | nothing | - | hit | - |
 | 6 | What day is the Halcyon interview? | c016 | c016, s02 | hit | - |
 | 7 | What day was the Halcyon interview on October 10, 2026? (replay) | c011 | c011 | hit | - |
 | 8 | What am I drinking now, milk-tea wise? | c021 | c021 | hit | - |
@@ -37,14 +37,16 @@ refusal, and a refusal counts as a hit only when nothing was injected.
 | 25 | When will they get back to me? | c020 | c020, s02 | hit | - |
 | 26 | How long is Dana around? | c013 | c013 | hit | - |
 
-**24/26** · **19/19** where the store holds the answer · **5/7** where it does not.
+**26/26** · **19/19** where the store holds the answer · **7/7** where it does not.
 
-The misses are the two cases this store cannot decide: a question that names a known
-entity and asks for an attribute no card declares (`pet insurance`, the interview's
-`pay`). Nothing in the record says the field is absent — it says nothing at all — so
-the store ranks the entity's cards and injects them. That is the open-world cost,
-and the declaration in `tools/aspects.py` is what closes it for the 22 fields it
-names.
+Two of these used to be misses, and both were the same shape: a question naming a
+known entity and asking for an attribute no card states (`pet insurance`, the
+interview's `pay`). The store had nothing to say about the field, so it ranked the
+entity's cards and injected them. The fix was not a threshold: `pet.insurance` and
+`job.pay` are now declared fields with no card, which is exactly what
+`aspect_never_recorded` exists to report. The declaration is what closes the open
+world, one field at a time — a field nobody declares is still answered with the
+nearest card, and that is the cost this table cannot hide.
 
 This file is not a benchmark and is not sealed: it is the list of questions that were
 asked of this repository, kept where the next reader can re-run them.

@@ -84,7 +84,7 @@ field that nothing reads would be a second path that never runs.
 
 ## The aspect declaration
 
-`tools/aspects.py` names 22 fields the store promises to cover (`pet.age`,
+`tools/aspects.py` names 24 fields the store promises to cover (`pet.age`,
 `home.rent`, `job.interview.date`, `sister.visit.duration`, ...). Each fact card
 declares one. Three consequences, and they are the whole difference between
 ranking and answering:

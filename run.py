@@ -966,17 +966,38 @@ def retract(card: str, reason: str, db_path: Path = STORE) -> dict:
         db.close()
 
 
+MONTHS = (r"(?:january|february|march|april|may|june|july|august|september|"
+          r"october|november|december)")
+# A value the sentence actually states. "the interview went badly" names the
+# field and gives no value; a card that claims a field without a value pushes
+# the card that has one out of the store, which is worse than claiming nothing.
+WHEN = rf"(?:\b\d{{1,2}}(?:st|nd|rd|th)?\b|{MONTHS}|next month|next week|tonight)"
+# The subject of the sentence, for fields that are about the user's own life.
+PET_SUBJECT = r"(?:pepper|dog|poodle|pup|pet|animal)"
+# A sentence about someone else is not a statement about the user's home, job or
+# pet. Without this, "my cousin is moving to berlin" took home.move_date and
+# superseded the user's own move.
+THIRD_PARTY = (r"\bmy (?:cousin|brother|sister|friend|mum|mom|dad|mother|father|"
+               r"partner|colleague|boss|neighbou?r|uncle|aunt)\b")
+
 STATEMENT_RULES = [
+    # Ordered: the narrow reading comes first, so "interview moved again" is a
+    # rescheduled interview and not a change of address.
     (r"\b(?:\d{1,2})\s*(?:years? old|yrs? old|yo)\b|\bturned\s+\d{1,2}\b", "pet.age"),
     (r"\b\d+(?:\.\d+)?\s*(?:kg|kilos?|kgs?|lbs?|pounds?)\b", "pet.weight"),
-    (r"\b(?:feed|feeds|fed|feeding|food|meal)\b", "pet.feeding"),
+    (rf"\b{PET_SUBJECT}\b.*\b(?:feed|feeds|fed|feeding|food|meal)\b"
+     rf"|\b(?:feed|feeds|fed|feeding)\b.*\b{PET_SUBJECT}\b", "pet.feeding"),
+    (rf"\b{PET_SUBJECT}\b.*\b(?:walking|walk|health|hip|stomach|sick|better|"
+     rf"eating|eats|ok|okay)\b", "pet.health"),
+    (rf"\b{PET_SUBJECT}\b.*\b(?:name|called|breed)\b", "pet.name"),
     (r"\b(?:vet|clinic)\b", "pet.vet.place"),
     (r"\brent\b|\brent'?s\b|\bdeposit\b", "home.rent"),
-    (r"\b(?:moving|move|moved)\b", "home.move_date"),
+    (rf"\b(?:interview|halcyon)\b.*{WHEN}|\b{WHEN}\b.*\b(?:interview|halcyon)\b",
+     "job.interview.date"),
+    (rf"\b(?:moving|move|moved)\b.*{WHEN}|\b{WHEN}\b.*\b(?:moving|move|moved)\b",
+     "home.move_date"),
     (r"\b(?:milk tea|coffee|jasmine|oolong|matcha)\b", "drink.current"),
     (r"\b(?:shop|cafe|awning)\b", "shop.tea"),
-    (r"\b(?:interview|halcyon)\b", "job.interview.date"),
-    (r"\b(?:walking|eating|better|sick|hip|stomach)\b", "pet.health"),
 ]
 
 
@@ -984,7 +1005,7 @@ def statement_aspect(text: str) -> str | None:
     """Best-effort aspect for a new card. An unrecognised statement still
     becomes a card; it just does not join the closed world.
 
-    The ten patterns below reach ten of the twenty-two declared fields. The
+    The patterns below reach twelve of the twenty-four declared fields. The
     other twelve arrive only through an explicit `aspect=` argument, which is
     how the seed writes them. So `remember("my flat is on the fifth floor")`
     adds a card that no aspect owns, and a later "which floor" is a Gap — the
@@ -995,6 +1016,8 @@ def statement_aspect(text: str) -> str | None:
     """
     for pattern, aspect in STATEMENT_RULES:
         if re.search(pattern, (text or "").lower()):
+            if re.search(THIRD_PARTY, (text or "").lower()) and not aspect.startswith("sister."):
+                return None
             return aspect
     return None
 

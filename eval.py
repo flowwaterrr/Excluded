@@ -488,13 +488,13 @@ def not_covered_block() -> list[str]:
         "- **A field outside the declaration is still ranked, not refused.** "
         "`does pepper have insurance` shares `pepper` with the corpus, so "
         "`no_vocabulary_overlap` does not fire and the text legs answer with seven "
-        "cards. The closed world is 22 fields wide; outside it the store is the open "
+        "cards. The closed world is 24 fields wide; outside it the store is the open "
         "world it criticises. Widening the declaration is the first work, not a "
         "better threshold — and a real embedder (bge-small or all-MiniLM, both free "
         "and local) would sharpen the ranking inside a field without making an "
         "undeclared one answerable.",
         "- **The store can refuse only the fields it declared.** `tools/aspects.py` names "
-        "22 aspects; §9 shows six questions refused on the 25-card store. The 400-turn "
+        "24 aspects; §9 shows six questions refused on the 25-card store. The 400-turn "
         "corpus still reads 0/5 on the hard five, because 199 free-text cards carry no "
         "declaration and inventing one for them would be fabricated data. The limit is "
         "the same in both places: without a declared field, absent means nothing.",

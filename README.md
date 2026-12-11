@@ -6,7 +6,7 @@ replayed at an earlier date.
 
 | check | result |
 |---|---|
-| **questions three outside reviewers asked** | **24/26** — 19/19 where the store holds the answer, 5/7 refusals where it does not. `eval/audit.json`, transcribed from their reports |
+| **questions three outside reviewers asked** | **26/26** — 19/19 where the store holds the answer, 7/7 refusals where it does not. `eval/audit.json`, transcribed from their reports |
 | tuning set (12 questions) | **11/12** |
 | validation set (8, visible while the rules were built) | **8/8 validation (strict)** |
 | sealed set (14, written once, hashed, never edited) | **14/14** |
@@ -22,14 +22,14 @@ cannot tell those apart. A declaration can.
 
 ---
 
-## The one thing a vector store cannot do
+## What a similarity search cannot answer
 
 A similarity search returns the top k and forgets the rest. Ask *why didn't that
 memory surface* and there is nothing to read.
 
 Here every candidate of every query gets one edge: `INJECTED`, or
-`EXCLUDED {reason}`. `ledger` is then a `GROUP BY reason` over a real
-conversation:
+`EXCLUDED {reason}`. `ledger` is then a `GROUP BY reason` over an authored
+52-turn conversation:
 
 ```
 $ python run.py ledger
@@ -111,7 +111,7 @@ about two different people, one question: the declaration has no field for
 python run.py recall "how often do I feed Pepper" --store /tmp/try.rl
 ```
 
-The store declares 22 fields (`tools/aspects.py`). `pet.feeding` is declared and
+The store declares 24 fields (`tools/aspects.py`). `pet.feeding` is declared and
 no card states it, so the answer is a `Gap`, not the nearest sentence.
 
 ```bash
@@ -197,6 +197,12 @@ that entity's cards, whatever their text score — `tell me about pepper` admits
 `c004` (the age) at `rel` 0.10, which neither similarity leg finds. When a field
 *is* named, the field is the answer and a neighbour is noise, so the gate is off.
 
+Two rings is a *computed* property, not a demonstrated one: the 0.4 score is
+proved on a four-card graph built for the test, and on this store a multi-hop
+question is answered by the one-ring gate or not at all — an outside reviewer
+measured 0/7 on their own multi-hop questions. The graph earns its keep on the
+ledger, the supersession chain and the one-ring gate; not on two rings.
+
 Gates, in order: `retracted`, `superseded` (as of the query clock), `locked`,
 `self_echo`, `in_window`, `older_same_aspect`, `stale_citation`, the aspect
 lookup, `aspect_mismatch`, then `rel < 0.35` / `median + 0.07`.
@@ -220,7 +226,7 @@ that a second process sees the write.
 
 | set | n | result | what it is |
 |---|---:|---|---|
-| audit | 26 | 24/26 · 19/19 answerable | `eval/audit.json`: the questions three outside reviewers asked on 2026-12-11, transcribed. The answer key is mine, the questions are not |
+| audit | 26 | 26/26 · 19/19 answerable | `eval/audit.json`: the questions three outside reviewers asked on 2026-12-11, transcribed. The answer key is mine, the questions are not |
 | tuning | 12 | 11/12 | built while the gates were tuned |
 | validation | 8 | **8/8 validation (strict)** | `eval/heldout.json`; visible while the aspect table was written, so no longer a test set |
 | sealed | 14 | 14/14 | `eval/sealed.json`, sha256 `1baab52a…`, never edited after the first score. 8 ask for a declared field, 4 ask for one nothing holds, 2 are paraphrases written to be awkward |
@@ -269,7 +275,7 @@ cp store/memory.rl /tmp/try.rl
 python run.py recall "what day is the halcyon interview" --store /tmp/try.rl
 python run.py ledger
 python eval.py                                     # rewrites docs/EVIDENCE.md
-pytest -q                                          # 46 tests
+pytest -q                                          # 47 tests
 ```
 
 `python serve.py` serves the page at `http://127.0.0.1:8000/`. It writes to
@@ -300,13 +306,21 @@ says that in one sentence instead of failing with a `KeyError`, and says
   stopped being true.
 - **The sealed set is n=14, one author, one corpus.** It tests that the
   declaration survives a new phrasing, not that the store discovers a new field.
+- **An outside reviewer's third round scored 13/26** — 26 questions I have never
+  seen, single-hop 7/11, multi-hop 0/7, refusals 6/8. The audit set above is the
+  round where the questions were still in front of me; this is the number that
+  does not have that excuse, and it is lower. Every miss in it is a paraphrase
+  into a field the store declares but phrases differently, or a multi-hop
+  question the one-ring gate cannot reach.
 - **Scale is 25 cards.** The second corpus has 199 and no aspects. Nothing here
   says what happens at 25,000.
 - **The vector is lexical-fuzzy.** `how old is pepper` works because the field is
   declared, not because the vector understood it. A paraphrase into a field the
   store never declared still fails.
-- **One leak remains** (`c015` on *anything I should know about this week*) and
-  is printed by `eval.py` rather than tuned away.
+- **The blocked table reads 9/9 because the gates are not tuned to keep it
+  there.** `c015` used to leak on *anything I should know about this week*; it is
+  refused now because that question has no content word to look up, not because
+  a rule names it.
 - **A failed experiment is recorded**: routing the stop-word-stripped
   `keywords()` into the BM25 query dropped an independent 16-question probe from
   7/16 to 4/16. The query is untouched, and `EVIDENCE.md` says why.

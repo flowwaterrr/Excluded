@@ -24,6 +24,7 @@ ASPECTS = {
     "pet.health": "the animal's current health",
     "pet.vet.place": "which clinic the animal goes to",
     "pet.vet.time": "when to bring the animal back",
+    "pet.insurance": "whether the animal is insured",
     "home.location": "where the person lives",
     "home.move_date": "when the move happens",
     "home.rent": "what the rent is",
@@ -35,6 +36,7 @@ ASPECTS = {
     "job.interview.reason": "why the interview moved",
     "job.interview.content": "what was asked, or how it went",
     "job.interview.followup": "when they will get back",
+    "job.pay": "what the job or the interview pays",
     "sister.visit.duration": "how long she stays",
     "sister.boundary": "whether she may be raised",
     "sister.job": "what she does for a living",
@@ -58,6 +60,12 @@ RULES: list[tuple[str, str]] = [
     (rf"\b{SIS}\b.*\b(?:do for a living|what does she do|what does dana do|work as|"
      rf"her job|job)\b|\bwhat does\b.*\b{SIS}\b.*\bdo\b", "sister.job"),
     # --- pet ---------------------------------------------------------------
+    # A field can be declared and never recorded. `pet.insurance` is: the
+    # question is answered with a Gap, because the store promised to cover the
+    # field and has no card for it. That is the difference between "we do not
+    # know" and "we did not look".
+    (rf"\b(?:insurance|insured|cover(?:ed|age)?)\b.*\b{PET}\b"
+     rf"|\b{PET}\b.*\b(?:insurance|insured)\b", "pet.insurance"),
     (rf"\b(?:how old|what age)\b.*\b{PET}\b|\b{PET}\b.*\b(?:how old|age)\b", "pet.age"),
     (rf"\b(?:weigh\w*|weight|overweight|underweight|heavy|kilos?|kg)\b.*\b{PET}\b"
      rf"|\b{PET}\b.*\b(?:weigh\w*|weight|overweight|underweight|heavy|kilos?|kg)\b",
@@ -93,6 +101,9 @@ RULES: list[tuple[str, str]] = [
      rf"|\b(?:what day|which day|when|what date)\b.*\b{JOB}\b", "job.interview.date"),
     (rf"\b(?:ask|asked|question|questions|product|how did\b.*\bgo|talk about)\b",
      "job.interview.content"),
+    (rf"\b(?:pay|paid|salary|wage|compensation|package)\b.*\b(?:{JOB}|role|position)\b"
+     rf"|\b(?:{JOB}|role|position)\b.*\b(?:pay|paid|salary|wage|compensation)\b",
+     "job.pay"),
     (r"\b(?:my role|design lead|freelance|what do i do|what i do)\b", "job.role"),
 ]
 

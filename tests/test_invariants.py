@@ -678,3 +678,25 @@ def test_the_statement_table_reaches_the_fields_its_docstring_names():
     reached = {aspect for _, aspect in STATEMENT_RULES}
     assert words[match.group(1)] == len(reached), (match.group(1), len(reached))
     assert words[match.group(2)] == len(ASPECTS), (match.group(2), len(ASPECTS))
+
+
+def test_the_reason_table_counts_itself():
+    """The header counts the rows; the prose counts the rows it does not name.
+
+    Four reasons read `Card.aspect`, `stale_citation` comes from the card/turn
+    split, and the rest are called out as one number in the opening sentence.
+    Both numbers were one high; neither was checked.
+    """
+    import re
+
+    schema = (ROOT / "demo" / "SCHEMA.md").read_text()
+    head = re.search(r"## (\d+) exclusion reasons", schema)
+    assert head, "no reason header"
+    rows = [l for l in schema[head.end():].splitlines() if l.startswith("| `")]
+    assert int(head.group(1)) == len(rows), (head.group(1), len(rows))
+
+    words = {w: i + 1 for i, w in enumerate(
+        "one two three four five six seven eight nine ten eleven twelve "
+        "thirteen fourteen fifteen".split())}
+    prose = schema[head.end():].strip().split()[0].lower()
+    assert words[prose] == len(rows) - 5, (prose, len(rows))

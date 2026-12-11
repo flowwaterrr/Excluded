@@ -48,9 +48,10 @@ two similarity legs agreed, `vector` when only the vector leg found it.
 
 ## 15 exclusion reasons
 
-Eleven adapted from an earlier prototype of this author's, plus `stale_citation`
-from this repo's card/turn split, plus four from the aspect layer. One `if` each,
-in the order `classify()` checks them.
+Ten of them are the gates that never read `Card.aspect`; `stale_citation` comes
+from this repo's card/turn split; four read the declaration — `older_same_aspect`,
+`aspect_mismatch`, `aspect_never_recorded`, `no_vocabulary_overlap`. One `if`
+each, in the order `classify()` checks them.
 
 | reason | where it comes from |
 |---|---|

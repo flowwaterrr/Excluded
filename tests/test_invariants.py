@@ -700,3 +700,15 @@ def test_the_reason_table_counts_itself():
         "thirteen fourteen fifteen".split())}
     prose = schema[head.end():].strip().split()[0].lower()
     assert words[prose] == len(rows) - 5, (prose, len(rows))
+
+
+def test_the_demo_server_refuses_the_committed_store():
+    """`serve.py --store store/memory.rl` is one ask away from voiding the hash."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("serve_mod", ROOT / "serve.py")
+    serve_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(serve_mod)
+    with pytest.raises(SystemExit):
+        serve_mod.check_store(ROOT / "store" / "memory.rl")
+    serve_mod.check_store(ROOT / "store" / "demo.rl")

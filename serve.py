@@ -33,6 +33,15 @@ def ensure_store() -> None:
         shutil.copyfile(COMMITTED, STORE)
 
 
+def check_store(store: Path) -> None:
+    """The committed store is evidence, not a scratch file."""
+    if store.resolve() == COMMITTED.resolve():
+        raise SystemExit(
+            "serve: --store points at the committed store.\n"
+            "  its sha256 is quoted in the docs, and one ask would change it.\n"
+            "  use the default (store/demo.rl, a git-ignored copy) or another copy.")
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -96,6 +105,7 @@ def main() -> None:
     if "--store" in args:
         STORE = Path(args[args.index("--store") + 1])
     ensure_store()
+    check_store(STORE)
     print(f"http://127.0.0.1:{port}/  (store: {STORE})")
     print("  writes go to that store; store/memory.rl is never modified")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

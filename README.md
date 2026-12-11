@@ -336,4 +336,4 @@ moves is the header of `EVIDENCE.md`, because it names the version. So the pin i
 a convenience, not a compatibility cliff. The one real cliff is mixing them: a
 newer **package** writes a snapshot an older **CLI** cannot open, so `eval.py`
 says that in one sentence instead of failing with a `KeyError`, and says `relate`
-is missing from `PATH` in another. `pytest -q` runs 67 tests.
+is missing from `PATH` in another.

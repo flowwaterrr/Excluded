@@ -61,7 +61,7 @@ Three ideas, and the rest of this page is detail:
 - **`Gap`** — the field is declared and no card holds it, so the answer is "never
   recorded" instead of the nearest sentence.
 
-![the ledger page](docs/img/ledger.png)
+![the ledger page](docs/img/ledger.png?v=2)
 
 ## What it is
 

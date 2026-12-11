@@ -357,7 +357,8 @@ def classify(question: str, candidates: list[dict], sources: dict[str, dict],
 
 
 def recall(db_path: Path, question: str, *, as_of: str | None = None,
-           write: bool = True, pull: str | None = None):
+           write: bool = True, pull: str | None = None,
+           hide_recent: bool = True):
     assert not (pull and not write), "a pull is a write; drop --pull or the read-only flag"
     query_ts_dt = parse_ts(as_utc_iso(as_of))
     db = open_store(db_path, read_only=not write)
@@ -365,7 +366,12 @@ def recall(db_path: Path, question: str, *, as_of: str | None = None,
         now = as_utc_iso(as_of)
         candidates = rank(db, question, query_ts=now)
         sources = turn_index(db)
-        window = recent_window(db, query_ts_dt)
+        # `hide_recent` is the prompt-assembly assumption: a turn already in the
+        # twenty the prompt carries needs no second line. It is right when the
+        # caller assembles a prompt and wrong when it does not — the page shows
+        # what memory knows, and hiding the card written a second ago reads as
+        # "it did not remember". The page passes False.
+        window = recent_window(db, query_ts_dt) if hide_recent else set()
         pinned: set[str] = set()
         older: set[str] = set()
         ask_aspect = None
@@ -1033,22 +1039,35 @@ _NOT_NAMES = {
 }
 
 
+# Words that start a sentence without being a name. A first word that is not
+# one of these and is capitalised is taken as a name: "Marco lives in Lisbon"
+# is a memory about Marco, and skipping the first word lost him.
+_SENTENCE_STARTERS = {
+    "the", "a", "an", "my", "his", "her", "our", "their", "your", "this", "that",
+    "these", "those", "there", "here", "it", "he", "she", "we", "they", "you",
+    "what", "when", "where", "which", "who", "how", "why", "if", "and", "but",
+    "so", "then", "please", "thanks", "today", "yesterday", "tomorrow", "later",
+    "also", "still", "just", "maybe", "yes", "no", "not", "one", "two", "some",
+}
+
+
 def introduced_names(text: str, known: set[str]) -> list[str]:
     """Capitalised names the store does not have yet.
 
-    Mid-sentence only: a sentence's first word is capitalised for grammar, not
-    because it is a name. Everything else is taken at face value and marked
-    `kind:'named'` — the store does not know whether Marco is a person or a
-    city, and saying `person` would be a guess dressed as data.
+    A sentence's first word is capitalised for grammar, so it is only taken as
+    a name when it is not a word that starts sentences. Everything else is taken
+    at face value and marked `kind:'named'` — the store does not know whether
+    Marco is a person or a city, and saying `person` would be a guess dressed as
+    data.
     """
     out = []
     for match in re.finditer(r"\b[A-Z][a-z]{2,}\b", text or ""):
-        before = (text[:match.start()] or "").rstrip()
-        if not before or before[-1] in ".!?\n":
-            continue                              # first word of a sentence
         name = match.group(0).lower()
         if name in _NOT_NAMES or name in STOPWORDS or name in known or name in out:
             continue
+        before = (text[:match.start()] or "").rstrip()
+        if (not before or before[-1] in ".!?\n") and name in _SENTENCE_STARTERS:
+            continue                              # first word, and not a name
         out.append(name)
     return out
 
@@ -1081,19 +1100,12 @@ def remember(text: str, db_path: Path = STORE, *, speaker: str = "user",
         db.execute("CREATE (:Turn {id:$id, role:$role, ts:$ts, text:$text})",
                    {"id": tid, "role": speaker, "ts": when, "text": text})
         cid = next_id(db, "Card", "c")
-        slot = aspect or statement_aspect(text)
-        db.execute(
-            "CREATE (:Card {id:$id, text:$text, first_sentence:$first, status:'active', "
-            "kind:'fact', ts:$ts, access:0, vec:$vec, aspect:$aspect})",
-            {"id": cid, "text": text, "first": first_sentence(text), "ts": when,
-             "vec": hashvec(text), "aspect": slot})
-        db.execute("MATCH (c:Card {id:$cid}), (t:Turn {id:$tid}) CREATE (c)-[:FROM]->(t)",
-                   {"cid": cid, "tid": tid})
 
         # entities: names already in the store, an explicit --entity, and a
         # capitalised name the sentence introduces. Without the third, a memory
         # about a new person or a new city joined the graph with no MENTIONS
         # edge, and nothing could ever reach it through the entity path again.
+        # Computed before the card so the aspect can be checked against them.
         names = {r["name"] for r in db.execute("MATCH (e:Entity) RETURN e.name AS name")}
         mentioned = sorted(n for n in names if re.search(rf"\b{re.escape(n)}\b",
                                                          text.lower()))
@@ -1102,6 +1114,32 @@ def remember(text: str, db_path: Path = STORE, *, speaker: str = "user",
         for name in introduced_names(text, names):
             if name not in mentioned:
                 mentioned.append(name)
+
+        slot = aspect or statement_aspect(text)
+        if slot and not aspect:
+            # A guess joins the closed world only when the sentence is about the
+            # same thing the field already holds. "i turned 30 last week" is
+            # pet.age by pattern and would replace the dog's age; "the shop was
+            # closed today" would replace which shop makes the tea. Same field,
+            # different subject — the pattern cannot see the difference, the
+            # MENTIONS edge can. With no existing card there is nothing to
+            # disagree with, so a genuinely new field still gets written.
+            holders = aspect_holders(db, slot, when)
+            if holders:
+                held = {r["name"] for r in db.execute(
+                    "MATCH (c:Card)-[:MENTIONS]->(e:Entity) WHERE c.id IN $ids "
+                    "RETURN DISTINCT e.name AS name", {"ids": holders})}
+                if not (set(mentioned) & held):
+                    slot = None
+
+        db.execute(
+            "CREATE (:Card {id:$id, text:$text, first_sentence:$first, status:'active', "
+            "kind:'fact', ts:$ts, access:0, vec:$vec, aspect:$aspect})",
+            {"id": cid, "text": text, "first": first_sentence(text), "ts": when,
+             "vec": hashvec(text), "aspect": slot})
+        db.execute("MATCH (c:Card {id:$cid}), (t:Turn {id:$tid}) CREATE (c)-[:FROM]->(t)",
+                   {"cid": cid, "tid": tid})
+
         for name in mentioned:
             # .single() raises on zero rows, so a name the store has never seen
             # could not be written at all — the first `remember` about a new
@@ -1236,11 +1274,14 @@ def main():
     recall_cmd = sub.add_parser("recall")
     recall_cmd.add_argument("question", nargs="+")
     recall_cmd.add_argument("--as-of")
+    recall_cmd.add_argument("--no-window", action="store_true",
+                            help="do not hide cards whose turn is in the 20-turn window")
     recall_cmd.add_argument("--pull", metavar="CARD_ID",
                             help="the card whose detail was actually opened")
     ask_cmd = sub.add_parser("ask")
     ask_cmd.add_argument("question", nargs="+")
     ask_cmd.add_argument("--as-of")
+    ask_cmd.add_argument("--no-window", action="store_true")
     ask_cmd.add_argument("--record", action="store_true",
                          help="also write the INJECTED / EXCLUDED edges")
     ask_cmd.add_argument("--json", action="store_true")
@@ -1287,10 +1328,10 @@ def main():
         runpy.run_path(str(ROOT / "seed" / "load.py"), run_name="__main__")
     elif args.command == "recall":
         print_recall(recall(db, " ".join(args.question), as_of=args.as_of,
-                            pull=args.pull))
+                            pull=args.pull, hide_recent=not args.no_window))
     elif args.command == "ask":
-        result = recall(db, " ".join(args.question),
-                        as_of=args.as_of, write=args.record)
+        result = recall(db, " ".join(args.question), as_of=args.as_of,
+                        write=args.record, hide_recent=not args.no_window)
         if args.json:
             print(json.dumps(ask_payload(db, result, as_of=args.as_of,
                                          recorded=args.record), ensure_ascii=False))

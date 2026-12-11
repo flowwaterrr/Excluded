@@ -46,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
             # money query counts this click too. `demo.rl` is a git-ignored
             # copy, so the committed store stays clean.
             with WRITE_LOCK:
-                result = run.recall(STORE, question, write=True)
+                result = run.recall(STORE, question, write=True, hide_recent=False)
             payload = run.ask_payload(STORE, result, recorded=True)
             return self._send(200, payload, "application/json")
         if parsed.path in ("/", "/index.html"):

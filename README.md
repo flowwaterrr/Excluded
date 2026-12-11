@@ -6,7 +6,8 @@ replayed at an earlier date.
 
 | check | result |
 |---|---|
-| **questions three outside reviewers asked** | **26/26** — 19/19 where the store holds the answer, 7/7 refusals where it does not. `eval/audit.json`, transcribed from their reports |
+| **reviewers' questions, seen** | **26/26** — 19/19 where the store holds the answer, 7/7 refusals where it does not. `eval/audit.json`, transcribed from their reports. Two of the 26 only pass because a field was declared after they named it |
+| **reviewers' questions, not seen** | **13/26 and 10/20** on two later rounds they wrote without showing me. This is the number to judge the retriever by |
 | tuning set (12 questions) | **11/12** |
 | validation set (8, visible while the rules were built) | **8/8 validation (strict)** |
 | sealed set (14, written once, hashed, never edited) | **14/14** |
@@ -101,11 +102,20 @@ A card that declares a field is `pinned` by the lookup and comes back on the
 next question, even in the same breath. A card with no declared field is
 `in_window` instead: its turn is one of the twenty the prompt already carries,
 so a second line saying the same thing would be the duplication this whole thing
-exists to remove. Replay a later clock to see it as a memory —
-`recall "where does Marco live" --as-of <a later date>` returns `c023`, and in
-the same breath it returns only `c002`, which is the user's own flat. Two cards
-about two different people, one question: the declaration has no field for
-"someone else's address", and the honest cost of that is a wrong neighbour.
+exists to remove. That is the right default when the caller is assembling a
+prompt and the wrong one when it is not — `recall` shows what memory knows, so
+ask with `--no-window`:
+
+```bash
+python run.py remember "Marco lives in Lisbon and works as a chef" --store /tmp/try.rl
+python run.py recall "where does Marco live" --store /tmp/try.rl --no-window
+#   c002  north side, by the canal...     <- the user's own flat
+#   c023  Marco lives in Lisbon...        <- the card just written
+```
+
+`c002` is a wrong neighbour: the declaration has no field for "someone else's
+address", so the only card that states an address answers. The page passes
+`hide_recent=False` for the same reason.
 
 ```bash
 python run.py recall "how often do I feed Pepper" --store /tmp/try.rl

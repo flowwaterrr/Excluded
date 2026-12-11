@@ -246,7 +246,7 @@ def main() -> None:
         "bge-small were not run — the sentence below is an argument from that "
         "measurement, not a second measurement.",
         "The last row is the one that matters. A real embedding — the 384-dim MiniLM or "
-        "bge-small the leaderboard entries use — would move that floor, not remove the overlap, "
+        "bge-small — would move that floor, not remove the overlap, "
         "and it moves it the wrong way here: `which floor is the new flat on` and "
         "`moved. new place has a lift` are *semantically close*. A model asked for the floor "
         "scores the card that mentions floors higher, not lower. Swapping the embedder is worth "
@@ -269,7 +269,7 @@ def main() -> None:
         "cards — so absent means nothing, and no threshold changes that. The next step is an "
         "`Aspect` table (pet: name, breed, weight, feeding, vet; place: floor, rent, lift; "
         "shop: name, wage, hours) with a `Gap` written when a covered field has no card. That is "
-        "a declaration, like the alias table in `memory-palace-gateway`, not an inference.",
+        "a declaration — a fixed table, not an inference.",
         "",
         "The 25 answerable questions are evidence retrieval, not answer matching: several misses "
         "still injected a card that carries the answer (`rent's 6800 but there's a lift` for a "

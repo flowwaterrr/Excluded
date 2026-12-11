@@ -174,8 +174,8 @@ def test_the_two_ring_branch_reaches_nothing_in_the_shipped_store():
     assert (len(questions), one, two) == (22, 7, 0), (len(questions), one, two)
     assert at_two == set(), at_two
     assert entities == 6, entities
-    readme = (ROOT / "README.md").read_text()
-    assert "7 of the 22" in readme and "two\nrings fire on **none of them**" in readme, \
+    readme = " ".join((ROOT / "README.md").read_text().split())
+    assert "7 of the 22" in readme and "two rings fire on **none of them**" in readme, \
         "the README denominator and the store disagree"
 
 

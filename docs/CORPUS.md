@@ -85,7 +85,7 @@ Every one of these was tried against this store. The off-topic table above and t
 | IDF-weighted word vectors, 2048 dims, unrelated pairs at 0.00 | off-topic drops to 0.19–0.29 and `sparrow` to 0.00, but the five still read **0.17–0.31** against an answerable floor of **0.19** |
 
 What was measured here is an IDF word vector (2048 dims). MiniLM and bge-small were not run — the sentence below is an argument from that measurement, not a second measurement.
-The last row is the one that matters. A real embedding — the 384-dim MiniLM or bge-small the leaderboard entries use — would move that floor, not remove the overlap, and it moves it the wrong way here: `which floor is the new flat on` and `moved. new place has a lift` are *semantically close*. A model asked for the floor scores the card that mentions floors higher, not lower. Swapping the embedder is worth doing for the off-topic case and for the weight split; it does not fix these five.
+The last row is the one that matters. A real embedding — the 384-dim MiniLM or bge-small — would move that floor, not remove the overlap, and it moves it the wrong way here: `which floor is the new flat on` and `moved. new place has a lift` are *semantically close*. A model asked for the floor scores the card that mentions floors higher, not lower. Swapping the embedder is worth doing for the off-topic case and for the weight split; it does not fix these five.
 
 The top relevance among the injected cards runs 0.80–0.96 on the 5 unanswerable questions and 0.77–0.95 on the 25 answerable ones. The first range sits inside the second, so no cut keeps every answerable question and drops every unanswerable one:
 
@@ -96,7 +96,7 @@ The top relevance among the injected cards runs 0.80–0.96 on the 5 unanswerabl
 | 0.65            | 13/25      | 0/5              |
 | 0.75            | 12/25      | 0/5              |
 
-The gate is not the bug. What the five need is a **closed world**: a declaration of which fields this record is supposed to cover, so that "absent" can mean "never stated" instead of "not in this sentence". This store is open-world — 199 free-text cards — so absent means nothing, and no threshold changes that. The next step is an `Aspect` table (pet: name, breed, weight, feeding, vet; place: floor, rent, lift; shop: name, wage, hours) with a `Gap` written when a covered field has no card. That is a declaration, like the alias table in `memory-palace-gateway`, not an inference.
+The gate is not the bug. What the five need is a **closed world**: a declaration of which fields this record is supposed to cover, so that "absent" can mean "never stated" instead of "not in this sentence". This store is open-world — 199 free-text cards — so absent means nothing, and no threshold changes that. The next step is an `Aspect` table (pet: name, breed, weight, feeding, vet; place: floor, rent, lift; shop: name, wage, hours) with a `Gap` written when a covered field has no card. That is a declaration — a fixed table, not an inference.
 
 The 25 answerable questions are evidence retrieval, not answer matching: several misses still injected a card that carries the answer (`rent's 6800 but there's a lift` for a question whose gold turn is a different sentence about the same rent). The metric counts the sentence the corpus points at, which is the stricter reading.
 

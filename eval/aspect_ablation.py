@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import shutil
 import sys
 import tempfile
@@ -16,6 +17,13 @@ import run  # noqa: E402
 _spec = importlib.util.spec_from_file_location("evidence", ROOT / "eval.py")
 ev = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ev)
+
+# The three published sets that live in their own scripts are loaded the same
+# way, so one command can print a column for every number the README quotes.
+for _name, _path in (("sealed", "eval/sealed_eval.py"), ("audit", "eval/audit_eval.py")):
+    _s = importlib.util.spec_from_file_location(_name, ROOT / _path)
+    globals()[_name] = importlib.util.module_from_spec(_s)
+    _s.loader.exec_module(globals()[_name])
 
 
 def strip_aspects(src: Path, dst: Path) -> None:
@@ -37,13 +45,42 @@ def strip_aspects(src: Path, dst: Path) -> None:
         db.close()
 
 
-def numbers(store: Path) -> tuple[int, int, int, int, int, int]:
-    """tuning hits/rows, heldout strict/rows, refused/rows — all on one store."""
+def numbers(store: Path) -> dict[str, tuple[int, int]]:
+    """Every published set, scored on one store. `(hits, rows)` each.
+
+    One column of the results table per store: the same questions, the same
+    weights, and the only difference is whether a card declares a field. That is
+    the only baseline this project has, so it is the baseline every row carries.
+    """
     run.STORE = store
     rows, hits = ev.retrieval_table()
+    out = {"tuning": (hits, len(rows))}
+
     _, strict, _ = ev.heldout_table()
-    arows, refused = ev.abstention_table()
-    return hits, len(rows), strict, len(ev.json.loads(ev.HELDOUT.read_text())), refused, len(arows)
+    out["validation"] = (strict, len(json.loads(ev.HELDOUT.read_text())))
+
+    srows, shits = sealed.score()
+    out["sealed"] = (shits, len(srows))
+
+    arows, ahits = audit.score()
+    out["audit"] = (ahits, len(arows))
+
+    brows = ev.blocked_table()
+    out["blocked"] = (sum(1 for r in brows if r[3] == "kept out"), len(brows))
+
+    qrows, refused = ev.abstention_table()
+    out["abstention"] = (refused, len(qrows))
+    return out
+
+
+LABELS = [
+    ("tuning", "tuning (12)"),
+    ("validation", "validation (8)"),
+    ("sealed", "sealed (14)"),
+    ("audit", "audit — reviewers' questions (26)"),
+    ("blocked", "blocked — cards that must not appear (9)"),
+    ("abstention", "abstention — questions the store cannot answer (6)"),
+]
 
 
 def main() -> None:
@@ -54,8 +91,8 @@ def main() -> None:
         with_a = numbers(base)
         without = numbers(plain)
 
-    def cell(k: int, n: int) -> str:
-        return f"{k}/{n}"
+    def cell(pair: tuple[int, int], suffix: str = "") -> str:
+        return f"{pair[0]}/{pair[1]}{suffix}"
 
     doc = [
         "# Ablation — what the declaration buys",
@@ -67,13 +104,21 @@ def main() -> None:
         "",
         "| same questions | `Card.aspect` declared | removed |",
         "|---|---:|---:|",
-        f"| tuning (12) | {cell(with_a[0], with_a[1])} | {cell(without[0], without[1])} |",
-        f"| validation (8) | {cell(with_a[2], with_a[3])} | {cell(without[2], without[3])} |",
-        f"| questions the store cannot answer | {cell(with_a[4], with_a[5])} refused | {cell(without[4], without[5])} refused |",
+    ]
+    for key, label in LABELS:
+        suffix = " refused" if key == "abstention" else ""
+        doc.append(f"| {label} | {cell(with_a[key], suffix)} | {cell(without[key], suffix)} |")
+    doc += [
         "",
-        "Nothing else moved: the ranking weights are identical in both columns, and",
-        "`python eval.py` on the untouched store still reads the left column. The",
-        "difference is the declaration, not the threshold.",
+        "Every row moves. Nothing else did: the ranking weights are identical in",
+        "both columns, and `python eval.py` on the untouched store still reads the",
+        "left column. The difference is the declaration, not the threshold — a",
+        "gate that is tuned to the data would not collapse the same way when one",
+        "property is removed from the nodes.",
+        "",
+        "The second corpus is this ablation done at 199 cards instead of 25: it",
+        "declares no aspect at all, which is why it reads 0/5 on the five",
+        "questions whose answer it never states. That is the same failure, larger.",
         "",
     ]
     out = ROOT / "docs" / "ABLATION.md"

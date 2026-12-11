@@ -97,11 +97,15 @@ A name the store has never seen becomes an `Entity` with `kind:'named'` — the
 store does not know whether Marco is a person or a city, and saying `person`
 would be a guess dressed as data. `--entity` still marks one as a person.
 
-Ask again in the same breath and the new card is `in_window`: the turn is one of
-the twenty the prompt already carries, so a second line saying the same thing
-would be the duplication this whole thing exists to remove. Replay a later clock
-to see it as a memory: `recall "how old is pepper" --as-of <a later date>`
-(`eval.py` §4 does exactly that).
+A card that declares a field is `pinned` by the lookup and comes back on the
+next question, even in the same breath. A card with no declared field is
+`in_window` instead: its turn is one of the twenty the prompt already carries,
+so a second line saying the same thing would be the duplication this whole thing
+exists to remove. Replay a later clock to see it as a memory —
+`recall "where does Marco live" --as-of <a later date>` returns `c023`, and in
+the same breath it returns only `c002`, which is the user's own flat. Two cards
+about two different people, one question: the declaration has no field for
+"someone else's address", and the honest cost of that is a wrong neighbour.
 
 ```bash
 python run.py recall "how often do I feed Pepper" --store /tmp/try.rl
